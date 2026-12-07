@@ -1,8 +1,16 @@
 """Fixtures compartidos; exigen una base de datos desechable y aislada."""
 import os
+import sys
 import uuid
+from pathlib import Path
 
 import pytest
+
+# Pytest puede iniciar la importación desde tests/; agrega la raíz del proyecto
+# para que app.py, conexion.py, models y routes sean importables.
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 if os.getenv("COMERCIAL_TESTING") != "1":
     raise RuntimeError("Define COMERCIAL_TESTING=1 y una base exclusiva de pruebas.")
@@ -29,12 +37,9 @@ def registro_pruebas(db):
     yield registro
     cursor = db.cursor()
     try:
-        # Primero limpia por número de venta registrado.
         for numero in registro["ventas"]:
             cursor.execute("DELETE FROM detalle_venta WHERE num_venta = %s", (numero,))
             cursor.execute("DELETE FROM venta WHERE num_venta = %s", (numero,))
-        # También localiza ventas por cada cliente temporal. Esto cubre fallos
-        # ocurridos antes de que el test alcance a registrar el número generado.
         for cliente in registro["clientes"]:
             cursor.execute("SELECT num_venta FROM venta WHERE id_cliente = %s", (cliente,))
             numeros = [fila[0] for fila in cursor.fetchall()]
@@ -55,6 +60,8 @@ def registro_pruebas(db):
 def datos_base(db, registro_pruebas):
     sufijo = uuid.uuid4().hex[:9].upper()
     cliente, producto = f"CT{sufijo}"[:15], f"PT{sufijo}"[:15]
+    registro_pruebas["clientes"].add(cliente)
+    registro_pruebas["productos"].add(producto)
     cursor = db.cursor()
     try:
         cursor.execute(
@@ -70,8 +77,6 @@ def datos_base(db, registro_pruebas):
         db.commit()
     finally:
         cursor.close()
-    registro_pruebas["clientes"].add(cliente)
-    registro_pruebas["productos"].add(producto)
     return {"id_cliente": cliente, "id_producto": producto}
 
 
