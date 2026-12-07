@@ -29,14 +29,22 @@ def registro_pruebas(db):
     yield registro
     cursor = db.cursor()
     try:
+        # Primero limpia por número de venta registrado.
         for numero in registro["ventas"]:
             cursor.execute("DELETE FROM detalle_venta WHERE num_venta = %s", (numero,))
             cursor.execute("DELETE FROM venta WHERE num_venta = %s", (numero,))
+        # También localiza ventas por cada cliente temporal. Esto cubre fallos
+        # ocurridos antes de que el test alcance a registrar el número generado.
+        for cliente in registro["clientes"]:
+            cursor.execute("SELECT num_venta FROM venta WHERE id_cliente = %s", (cliente,))
+            numeros = [fila[0] for fila in cursor.fetchall()]
+            for numero in numeros:
+                cursor.execute("DELETE FROM detalle_venta WHERE num_venta = %s", (numero,))
+            cursor.execute("DELETE FROM venta WHERE id_cliente = %s", (cliente,))
         for producto in registro["productos"]:
             cursor.execute("DELETE FROM detalle_venta WHERE id_producto = %s", (producto,))
             cursor.execute("DELETE FROM productos WHERE id_producto = %s", (producto,))
         for cliente in registro["clientes"]:
-            cursor.execute("DELETE FROM venta WHERE id_cliente = %s", (cliente,))
             cursor.execute("DELETE FROM clientes WHERE id_cliente = %s", (cliente,))
         db.commit()
     finally:
