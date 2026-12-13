@@ -121,8 +121,8 @@ Los identificadores reales se generan con UUID en cada ejecución; por tanto, lo
 ### 7.1 Resumen de pruebas unitarias
 
 - Casos identificados: 20.
-- Ejecuciones efectivas esperadas: 23 (UT-17 con dos valores y UT-20 con tres).
-- El resultado de la nueva ejecución CI se consignará después de su finalización.
+- Ejecuciones efectivas: 23 (UT-17 con dos valores y UT-20 con tres).
+- Aprobados en CI: 23; fallidos: 0.
 
 ## 8. Matriz de pruebas de integración
 
@@ -138,15 +138,15 @@ Las pruebas de integración recorren rutas Flask, modelos y persistencia en MySQ
 | IT-06 | RES-03, RES-10 | Ruta `POST /guardacliente` + modelo Clientes + BD | Enviar un identificador de cliente que ya existe y comprobar que no se sobrescribe. | ID existente; nombre “Duplicado”; cupo 1; saldo 0. | HTTP 200 con mensaje “Id ya existe”; el nombre original permanece. | La respuesta fue 200, incluyó el mensaje y el cliente conservó “Cliente de prueba”. | APROBADO | Sesión autenticada; cliente temporal existente. |
 | IT-07 | RES-06, RES-10 | Ruta `POST /detalleventa/<n>/agregar` + Ventas + Productos + Clientes + BD | Intentar agregar 11 unidades desde la ruta cuando solo hay 10 en stock. | Cantidad 11; stock 10; venta temporal de contado. | Redirección con error de stock; total 0, stock 10 y saldo 5.000 sin cambios. | La respuesta redirigió con `error=Stock`; los valores consultados fueron (0, 10, 5.000). | APROBADO | Sesión autenticada; cliente y producto activos; cabecera temporal. |
 | IT-08 | RES-08, RES-10 | Rutas agregar, modificar y eliminar detalle + Ventas + Productos + Clientes + BD | Agregar 2 unidades, modificar a 3 y eliminar el ítem; verificar recálculos en cada paso. | Precio 10.000; stock inicial 10; saldo inicial 5.000; crédito 1. | Tras modificar: total 30.000, stock 7, saldo 35.000. Tras eliminar: total 0, stock 10, saldo 5.000. | Las consultas posteriores confirmaron los tres valores después de modificar y después de eliminar. | APROBADO | Sesión autenticada; cliente y producto activos; cabecera temporal. |
-| IT-09 | RES-10 | Rutas de clientes, productos y usuarios + decorador de sesión | Ejecutar 16 rutas de gestión mediante solicitudes anónimas. | Métodos GET/POST y rutas de alta, edición, actualización, baja y consulta. | Todas redirigen HTTP 302 a /. | Pendiente de registrar resultado de CI para el commit final. | PENDIENTE | Cliente Flask sin sesión. |
-| IT-10 | RES-11, RES-10 | Rutas de agregar y modificar detalle + modelo Ventas | Enviar cantidad no numérica a ambas rutas. | cantidad = "abc". | Redirección controlada con mensaje de cantidad entera; no HTTP 500. | Pendiente de registrar resultado de CI para el commit final. | PENDIENTE | Cliente Flask autenticado; endpoints de detalle. |
-| IT-11 | RES-10 | Ruta POST /guardacliente + sesión + tabla clientes | Enviar una solicitud de alta anónima y consultar si se persistió el ID. | Identificador aleatorio AN… y datos de cliente. | HTTP 302 y cero filas con ese identificador. | Pendiente de registrar resultado de CI para el commit final. | PENDIENTE | Cliente Flask sin sesión; BD de pruebas.
+| IT-09 | RES-10 | Rutas de clientes, productos y usuarios + decorador de sesión | Ejecutar 16 rutas de gestión mediante solicitudes anónimas. | Métodos GET/POST y rutas de alta, edición, actualización, baja y consulta. | Todas redirigen HTTP 302 a /. | Las 16 solicitudes fueron redirigidas a /; el caso parametrizado pasó en CI. | APROBADO | Cliente Flask sin sesión. |
+| IT-10 | RES-11, RES-10 | Rutas de agregar y modificar detalle + modelo Ventas | Enviar cantidad no numérica a ambas rutas. | cantidad = "abc". | Redirección controlada con mensaje “La cantidad debe ser un número entero”; no HTTP 500. | Ambos endpoints respondieron HTTP 302 con error controlado. | APROBADO | Cliente Flask autenticado; endpoints de detalle. |
+| IT-11 | RES-10 | Ruta POST /guardacliente + sesión + tabla clientes | Enviar una solicitud de alta anónima y consultar si se persistió el ID. | Identificador aleatorio AN… y datos de cliente. | HTTP 302 y cero filas con ese identificador. | La consulta COUNT(*) devolvió 0 tras el POST anónimo. | APROBADO | Cliente Flask sin sesión; BD de pruebas.
 
 ### 8.1 Resumen de pruebas de integración
 
 - Casos identificados: 11.
-- Ejecuciones efectivas esperadas: 27 (IT-09 con 16 rutas e IT-10 con dos endpoints).
-- El resultado de la nueva ejecución CI se consignará después de su finalización.
+- Ejecuciones efectivas: 27 (IT-09 con 16 rutas e IT-10 con dos endpoints).
+- Aprobados en CI: 27; fallidos: 0.
 
 ## 9. Aislamiento y limpieza de datos
 
@@ -197,9 +197,9 @@ Evidencia: [GitHub Actions – ejecución 49146277777](https://github.com/jhoann
 
 | ID de defecto | Hallazgo | Riesgo | Estado de QA | Prueba de regresión requerida |
 |---|---|---|---|---|
-| DEF-01 | Algunas rutas de escritura de clientes, productos y usuarios no verifican la sesión antes de ejecutar la operación. | Acceso o modificación no autorizada de datos. | Pendiente de corrección y retest. | Ejecutar las rutas de alta, modificación y eliminación sin sesión; verificar rechazo y ausencia de cambios en BD. |
-| DEF-02 | La conversión de cantidad con `int()` puede ocurrir antes del manejo de excepciones en rutas de detalle de venta. | Entrada no válida puede producir error HTTP 500. | Pendiente de corrección y retest. | Enviar texto no numérico y otros formatos inválidos; verificar respuesta controlada y ausencia de cambios en total, stock y saldo. |
-| DEF-03 | Existen consultas SQL construidas mediante interpolación de datos en modelos. | Riesgo de inyección SQL. | Pendiente de corrección y retest. | Sustituir por consultas parametrizadas y probar entradas manipuladas sin alterar datos ni estructura. |
+| DEF-01 | Rutas de gestión sin verificación de sesión. | Acceso o modificación no autorizada de datos. | CORREGIDO Y APROBADO EN CI. | IT-09 verifica 16 rutas; IT-11 comprueba que el POST anónimo no persiste el cliente. |
+| DEF-02 | La conversión de cantidad podía producir una excepción no controlada. | Entrada no válida podía producir HTTP 500. | CORREGIDO Y APROBADO EN CI. | IT-10 verifica cantidades no numéricas en agregar y modificar detalle; ambas rutas responden con error controlado. |
+| DEF-03 | Consultas de clientes, productos y usuarios interpolaban datos en SQL. | Riesgo de inyección SQL. | CORREGIDO Y APROBADO EN CI. | UT-20 ejecuta el identificador malicioso contra los tres modelos y comprueba que no devuelve todas las filas. |
 
 ## 13. Criterio de cierre
 
@@ -214,4 +214,4 @@ La aceptación funcional y de seguridad del sistema requiere, además, corregir 
 - **DEF-02 / IT-10:** prueba parametrizada de cantidad no numérica en las rutas de agregar y modificar detalle. Se espera una redirección controlada con mensaje de validación, nunca un HTTP 500.
 - **DEF-03 / UT-20:** prueba parametrizada de identificadores con texto similar a una inyección SQL contra los modelos de clientes, productos y usuarios. Se espera una búsqueda literal sin devolver todos los registros.
 
-Los resultados de estas regresiones se marcarán aprobados únicamente cuando la ejecución CI del commit final las confirme. La suite ampliada no sustituye una auditoría de seguridad especializada.
+Las tres regresiones están aprobadas en la ejecución 49149279960 (50/50). Esto confirma estos escenarios concretos, no constituye una auditoría integral de seguridad. La suite ampliada no sustituye una auditoría de seguridad especializada.
