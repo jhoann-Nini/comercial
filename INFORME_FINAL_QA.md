@@ -28,7 +28,7 @@ La matriz ampliada contiene 20 casos unitarios (23 ejecuciones por parametrizaci
 
 ### 2.1 Código documentado
 
-Se agregaron docstrings a las funciones, vistas, fixtures, helpers y métodos de:
+Se agregaron docstrings a las 116 funciones y métodos Python revisados (incluidas vistas, fixtures, helpers y pruebas) en:
 
 - `app.py`
 - `conexion.py`
@@ -45,7 +45,7 @@ Se agregaron docstrings a las funciones, vistas, fixtures, helpers y métodos de
 - `tests/test_integracion.py`
 - `test_Unit_Integ.py` (ejemplo del profesor, no descubierto por la configuración actual de Pytest).
 
-También se agregaron comentarios de documentación a las funciones JavaScript propias en `static/js/ventas.js` y `static/js/detalleventa.js`.
+También se agregaron comentarios de documentación a las 2 funciones JavaScript propias en `static/js/ventas.js` y `static/js/detalleventa.js`.
 
 Los docstrings describen el propósito y, según corresponda, argumentos, retornos, excepciones y efectos sobre la base de datos o archivos. No se modificó el comportamiento funcional solo para agregar comentarios.
 
@@ -71,7 +71,7 @@ La parametrización de consultas evita que el valor enviado se interprete como p
 |---|---:|---:|---:|---:|
 | Unitarias | 20 | 23 | 23 | 0 |
 | Integración | 11 | 27 | 27 | 0 |
-| **Total** | **31** | **50** | **50** | **0** |
+| **Total** | **31** | **52** | **52** | **0** |
 
 Casos nuevos:
 - **UT-20:** identificadores SQL maliciosos contra los modelos Clientes, Productos y Usuarios (tres ejecuciones).
@@ -83,14 +83,14 @@ Los casos originales de crédito, precio oficial, stock, cantidades positivas y 
 
 ## 5. Entorno de integración continua y evidencia
 
-La ejecución de CI utilizada como evidencia de las 50 pruebas aprobadas:
+La ejecución de CI utilizada como evidencia de las 52 pruebas aprobadas:
 
-- **GitHub Actions:** https://github.com/jhoann-Nini/comercial/actions/runs/49149279960
-- **Commit probado:** `01a74cbee1bf8fce4d1d56bc65721f0f16034c82`
+- **GitHub Actions:** https://github.com/jhoann-Nini/comercial/actions/runs/49149775226
+- **Commit probado:** `2b0306838d41f5ca53f58d5b6406d2dd43c11ae1`
 - **Python:** 3.12.16
 - **Pytest:** 9.2.0
 - **MySQL:** 8.0.46
-- **Resultado:** `50 passed in 0.27s`.
+- **Resultado:** `52 passed in 0.27s`.
 
 El workflow se actualizó para utilizar Python 3.12, atendiendo el requisito de Python 3.12 o superior mencionado en el enunciado. La base `tienda_test` se crea en el contenedor de CI y las pruebas requieren `COMERCIAL_TESTING=1` y un nombre de base que contenga `test`.
 
@@ -107,14 +107,14 @@ Aunque DEF-01, DEF-02 y DEF-03 tienen corrección y regresiones aprobadas, perma
 1. **Concurrencia de ventas:** `obtener_siguiente_numero()` calcula `MAX(num_venta) + 1`; dos solicitudes simultáneas podrían obtener el mismo número. Requiere una estrategia atómica y pruebas de concurrencia.
 2. **Almacenamiento de contraseñas:** el sistema usa SHA-512 sin sal. Se recomienda planificar migración a un algoritmo especializado para contraseñas, como Argon2id o bcrypt.
 3. **Autorización por rol y CSRF:** exigir sesión no sustituye controles de permisos por rol ni protección CSRF.
-4. **Cobertura de código:** no se ha medido todavía con `pytest-cov`; 50 pruebas aprobadas no equivalen a 100 % de cobertura.
+4. **Cobertura de código:** no se ha medido todavía con `pytest-cov`; 52 pruebas aprobadas no equivalen a 100 % de cobertura.
 5. **Seguridad integral:** las regresiones cubren los tres defectos identificados, pero no sustituyen una auditoría de seguridad o pruebas de penetración.
 
 ## 8. Estado de entrega
 
 - Matriz unitaria: supera el mínimo de 12 casos.
 - Matriz de integración: supera el mínimo de 5 flujos.
-- Suite automatizada: 50 ejecuciones aprobadas en la evidencia indicada.
+- Suite automatizada: 52 ejecuciones aprobadas en la evidencia indicada.
 - Documentación del código: funciones y métodos propios documentados en los módulos revisados.
 - Documentación general: README y documentación técnica agregados.
 - DEF-01, DEF-02 y DEF-03: corregidos y con regresiones aprobadas.
