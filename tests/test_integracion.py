@@ -3,18 +3,21 @@ from io import BytesIO
 
 import pytest
 def test_it01_ruta_clientes_sin_sesion_redirige(client):
+    """Comprueba que el listado de clientes requiere autenticación."""
     response = client.get("/clientes")
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/")
 
 
 def test_it02_ruta_clientes_con_sesion_renderiza(authenticated_client, datos_base):
+    """Verifica que una sesión válida pueda consultar clientes."""
     response = authenticated_client.get("/clientes")
     assert response.status_code == 200
     assert datos_base["id_cliente"].encode() in response.data
 
 
 def test_it03_crear_cliente_desde_ruta_y_persistir(authenticated_client, db, registro_pruebas):
+    """Verifica el alta HTTP de un cliente y su persistencia."""
     identificador = "CI" + uuid.uuid4().hex[:9].upper()
     registro_pruebas["clientes"].add(identificador)
     response = authenticated_client.post(
@@ -29,6 +32,7 @@ def test_it03_crear_cliente_desde_ruta_y_persistir(authenticated_client, db, reg
 
 
 def test_it04_registrar_cabecera_venta_desde_ruta(
+    """Verifica la creación HTTP de una cabecera de venta."""
     authenticated_client, db, datos_base, registro_pruebas
 ):
     response = authenticated_client.post(
@@ -51,6 +55,7 @@ def test_it04_registrar_cabecera_venta_desde_ruta(
 
 
 def test_it05_agregar_detalle_actualiza_total_stock_y_saldo(
+    """Comprueba los efectos del detalle en total, inventario y saldo."""
     authenticated_client, db, datos_base, registro_pruebas
 ):
     from models.ventas import mis_ventas
@@ -85,6 +90,7 @@ def test_it05_agregar_detalle_actualiza_total_stock_y_saldo(
 # --- Casos adicionales: cliente duplicado, stock por ruta y ciclo completo del detalle ---
 
 def _valores(db, numero, id_producto, id_cliente):
+    """Consulta total, stock y saldo para comprobar efectos de una operación de venta."""
     cursor = db.cursor()
     try:
         cursor.execute("SELECT total FROM venta WHERE num_venta=%s", (numero,))
@@ -99,6 +105,7 @@ def _valores(db, numero, id_producto, id_cliente):
 
 
 def test_it06_cliente_duplicado_no_se_registra(authenticated_client, db, datos_base):
+    """Comprueba que la ruta rechace un identificador de cliente duplicado."""
     response = authenticated_client.post(
         "/guardacliente",
         data={"id": datos_base["id_cliente"], "nombre": "Duplicado", "cupo": "1", "saldo": "0"},
@@ -111,6 +118,7 @@ def test_it06_cliente_duplicado_no_se_registra(authenticated_client, db, datos_b
 
 
 def test_it07_agregar_mas_que_el_stock_por_ruta(authenticated_client, db, datos_base, registro_pruebas):
+    """Verifica que la ruta rechace unidades superiores al stock."""
     from models.ventas import mis_ventas
     numero = mis_ventas.registrar_cabecera(datos_base["id_cliente"], "2026-12-01", 0)
     registro_pruebas["ventas"].add(numero)
@@ -124,6 +132,7 @@ def test_it07_agregar_mas_que_el_stock_por_ruta(authenticated_client, db, datos_
 
 
 def test_it08_modificar_y_eliminar_item_recalcula_en_cadena(
+    """Comprueba el recálculo encadenado al modificar y eliminar un ítem."""
     authenticated_client, db, datos_base, registro_pruebas
 ):
     from models.ventas import mis_ventas
