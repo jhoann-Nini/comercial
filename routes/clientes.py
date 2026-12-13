@@ -17,8 +17,8 @@ def clientes():
 @requiere_sesion
 def agregacliente():
     """Presenta el formulario de alta de clientes."""
-     datos = ["","",0,0]
-     return render_template("agregacliente.html", datos=datos)
+    datos = ["","",0,0]
+    return render_template("agregacliente.html", datos=datos)
 
 @app.route("/guardacliente", methods=["POST"])
 @requiere_sesion
