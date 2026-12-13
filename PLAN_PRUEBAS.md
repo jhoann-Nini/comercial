@@ -33,12 +33,19 @@ La imagen del enunciado establece las funcionalidades de crédito, stock/precio 
 
 | Referencia interna | Requisito / funcionalidad que se valida |
 |---|---|
-| RES-01 | Gestión de clientes: consulta, alta, modificación, baja lógica y consulta de clientes activos. |
-| RES-02 | Gestión de productos: consulta, alta, modificación, baja lógica y consulta de productos activos. |
-| RES-03 | Validación del cupo: disponible = cupo de crédito - saldo; una operación a crédito no debe superar el disponible. |
-| RES-04 | Precio y stock oficiales: el precio se obtiene de la tabla `productos`; no se permite superar las existencias. |
-| RES-05 | Ciclo de vida de venta: cabecera inicial en cero y actualización encadenada de detalle, total, stock y saldo cuando aplica crédito. |
-| RES-06 | Control de sesión en las rutas protegidas cubiertas por las pruebas de integración. |
+| RES-01 | Solo se listan clientes con `activo = 1`. |
+| RES-02 | Eliminar un cliente aplica borrado lógico (`activo = 0`). |
+| RES-03 | No se permiten dos clientes con el mismo `id_cliente`. |
+| RES-04 | Cupo disponible = cupo de crédito − saldo; ninguna operación a crédito puede superarlo. |
+| RES-05 | El precio unitario se toma de la tabla `productos`, no del formulario. |
+| RES-06 | Ninguna cantidad puede superar el stock disponible. |
+| RES-07 | La cabecera de venta se crea con total y valor pagado iguales a cero. |
+| RES-08 | Agregar, modificar o eliminar un ítem actualiza stock, total y saldo en cadena. |
+| RES-09 | Productos: consulta, CRUD y borrado lógico; los listados muestran solo activos. |
+| RES-10 | Las rutas protegidas exigen sesión iniciada. |
+| RES-11 | Las cantidades de los detalles deben ser mayores a cero. |
+| RES-12 | Los identificadores y datos externos se tratan como parámetros SQL, no como fragmentos de consulta. |
+| RES-13 | Operaciones de mantenimiento de clientes: alta, consulta por ID y modificación. |
 
 ## 4. Entorno y datos de prueba
 
@@ -78,7 +85,7 @@ Los identificadores reales se generan con UUID en cada ejecución; por tanto, lo
 
 ## 6. Criterios de salida
 
-- Los 19 casos unitarios y los 8 casos de integración deben finalizar sin fallos. UT-17 está parametrizado con dos valores y produce 20 ejecuciones unitarias.
+- Los 20 casos unitarios y los 10 casos de integración deben finalizar sin fallos. UT-17 y UT-20 están parametrizados y generan 23 ejecuciones unitarias; IT-09 e IT-10 generan 18 ejecuciones de integración.
 - No deben quedar registros temporales creados por cada caso.
 - Los datos preexistentes de la base de pruebas deben conservarse.
 - La suite no debe conectarse a una base productiva.
@@ -91,32 +98,31 @@ Los identificadores reales se generan con UUID en cada ejecución; por tanto, lo
 
 | ID | Requisito / funcionalidad | Componente o módulo | Descripción de la prueba | Datos de entrada | Resultado esperado | Resultado obtenido | Estado | Prerrequisitos |
 |---|---|---|---|---|---|---|---|---|
-| UT-01 | RES-01 | `models/clientes.py` / Clientes | Consultar un cliente previamente creado y verificar su identificador y nombre. | ID temporal de `datos_base`. | La consulta devuelve una fila cuyo ID coincide y cuyo nombre es “Cliente de prueba”. | La aserción de ID y nombre fue satisfecha en CI. | APROBADO | BD de pruebas disponible; fixture `datos_base`. |
+| UT-01 | RES-12 | `models/clientes.py` / Clientes | Consultar un cliente previamente creado y verificar su identificador y nombre. | ID temporal de `datos_base`. | La consulta devuelve una fila cuyo ID coincide y cuyo nombre es “Cliente de prueba”. | La aserción de ID y nombre fue satisfecha en CI. | APROBADO | BD de pruebas disponible; fixture `datos_base`. |
 | UT-02 | RES-01 | `models/clientes.py` / Clientes | Marcar inactivo el cliente de prueba y comprobar que no aparece en el listado de clientes. | Cliente temporal; actualización `activo=0`. | El método `consultar()` no incluye el ID inactivo. | La aserción de exclusión del ID fue satisfecha en CI. | APROBADO | BD de pruebas; cliente temporal activo al inicio. |
-| UT-03 | RES-01 | `models/clientes.py` / Clientes | Crear un cliente nuevo y consultar el registro persistido. | ID único; nombre “Cliente nuevo”; cupo 30.000; saldo 0. | El cliente queda almacenado con el nombre indicado y `activo=1`. | La aserción de nombre y estado activo fue satisfecha en CI. | APROBADO | BD de pruebas; fixture `registro_pruebas`. |
-| UT-04 | RES-01 | `models/clientes.py` / Clientes | Modificar nombre, cupo y saldo de un cliente existente. | Nombre “Actualizado”; cupo 70.000; saldo 12.000. | La consulta posterior devuelve los tres valores actualizados. | La aserción de los tres campos fue satisfecha en CI. | APROBADO | Cliente temporal existente. |
-| UT-05 | RES-01 | `models/clientes.py` / Clientes | Ejecutar la eliminación lógica de un cliente. | ID del cliente temporal. | El registro permanece consultable y su campo `activo` queda en 0. | La aserción del estado inactivo fue satisfecha en CI. | APROBADO | Cliente temporal existente. |
-| UT-06 | RES-02 | `models/productos.py` / Productos | Consultar un producto existente y verificar precio y stock. | ID del producto de prueba. | La consulta devuelve precio 10.000 y stock 10. | Las aserciones de ID, precio y stock fueron satisfechas en CI. | APROBADO | BD de pruebas; fixture `datos_base`. |
-| UT-07 | RES-02 | `models/productos.py` / Productos | Marcar inactivo el producto y comprobar que no aparece en el listado. | ID temporal; actualización `activo=0`. | El método `consultar()` excluye el producto inactivo. | La aserción de exclusión del ID fue satisfecha en CI. | APROBADO | Producto temporal activo al inicio. |
-| UT-08 | RES-02 | `models/productos.py` / Productos | Crear un producto sin fotografía y consultar el registro. | ID único; nombre “Producto nuevo”; precio 2.500; stock 6; fotografía vacía. | El producto se persiste con fotografía vacía y `activo=1`. | Las aserciones de nombre, foto y estado fueron satisfechas en CI. | APROBADO | BD de pruebas; fixture `registro_pruebas`. |
-| UT-09 | RES-02 | `models/productos.py` / Productos | Modificar nombre, precio y stock sin reemplazar la fotografía. | Nombre “Editado”; precio 15.000; stock 8; archivo vacío. | La consulta posterior devuelve nombre, precio y stock actualizados. | Las aserciones de los tres campos fueron satisfechas en CI. | APROBADO | Producto temporal existente. |
-| UT-10 | RES-02 | `models/productos.py` / Productos | Ejecutar la eliminación lógica de un producto. | ID del producto temporal. | El registro queda con `activo=0`. | La aserción del estado inactivo fue satisfecha en CI. | APROBADO | Producto temporal existente. |
-| UT-11 | RES-04 | `models/ventas.py` / Ventas | Obtener nombre, precio y stock directamente desde la información del producto en BD. | ID del producto de prueba. | El método devuelve la tupla (10.000, 10, “Producto de prueba”). | La comparación de la tupla fue satisfecha en CI. | APROBADO | Producto activo con datos base. |
-| UT-12 | RES-02, RES-04 | `models/ventas.py` / Ventas | Intentar obtener precio y stock de un producto inactivo o no disponible. | ID del producto de prueba después de eliminarlo lógicamente. | Se lanza `ValueError` con mensaje que indica que el producto no existe o está inactivo. | La excepción y el mensaje esperado fueron comprobados en CI. | APROBADO | Producto temporal existente; BD de pruebas. |
-| UT-13 | RES-03 | `models/ventas.py` / Ventas | Validar una operación cuyo importe es exactamente igual al cupo disponible. | Cupo 50.000; saldo 5.000; importe 45.000. | La validación permite la operación y no lanza excepción. | La llamada finalizó sin excepción en CI. | APROBADO | Cliente temporal con cupo disponible de 45.000. |
-| UT-14 | RES-03 | `models/ventas.py` / Ventas | Intentar una operación superior al cupo disponible por una unidad. | Cupo disponible 45.000; importe solicitado 45.001. | Se lanza `ValueError` por cupo insuficiente. | La excepción y el mensaje esperado fueron comprobados en CI. | APROBADO | Cliente temporal con cupo disponible de 45.000. |
-| UT-15 | RES-01, RES-05 | `models/ventas.py` / Ventas | Intentar registrar una cabecera de venta para un cliente inexistente. | ID “CLIENTE_NO_EXISTE”; fecha 2026-12-01; crédito 1. | Se lanza `ValueError` indicando que el cliente no existe o está inactivo; no se registra una cabecera válida. | La excepción y el mensaje esperado fueron comprobados en CI. | APROBADO | BD de pruebas; ID inexistente. |
-| UT-16 | RES-04, RES-05 | `models/ventas.py` / Ventas | Intentar agregar más unidades que las disponibles en inventario. | Stock 10; cantidad solicitada 11. | Se lanza `ValueError` por stock insuficiente y el stock permanece en 10. | La excepción fue comprobada y la consulta posterior confirmó stock 10 en CI. | APROBADO | Cliente, producto y cabecera temporal de venta. |
-| UT-17 | RES-04, RES-05 | `models/ventas.py` / Ventas | Intentar agregar cantidades no positivas. Caso parametrizado: se ejecuta con 0 y con -3. | Cantidades 0 y -3; producto de prueba. | Para ambos valores se lanza `ValueError` indicando que la cantidad debe ser mayor a cero. | Las dos ejecuciones parametrizadas fueron aprobadas en CI. | APROBADO (2 ejecuciones) | Cliente, producto y cabecera temporal de venta. |
-| UT-18 | RES-03, RES-04, RES-05 | `models/ventas.py` / Ventas | Agregar un ítem cuyo importe supera el cupo disponible y verificar que no cambien saldo ni stock. | 5 unidades × 10.000 = 50.000; cupo disponible 45.000; saldo inicial 5.000; stock 10. | Se lanza `ValueError`; saldo sigue en 5.000 y stock en 10. | La excepción fue comprobada y la consulta posterior confirmó saldo 5.000 y stock 10 en CI. | APROBADO | Cliente, producto y cabecera temporal de venta a crédito. |
-| UT-19 | RES-03, RES-05 | `models/ventas.py` / Ventas | Intentar crear una cabecera a crédito cuando el saldo ya iguala el cupo. | Cupo 50.000; saldo 50.000; crédito 1. | Se lanza `ValueError` indicando que no hay cupo de crédito disponible. | La excepción y el mensaje esperado fueron comprobados en CI. | APROBADO | Cliente temporal modificado para tener disponible 0. |
+| UT-03 | RES-13 | `models/clientes.py` / Clientes | Crear un cliente nuevo y consultar el registro persistido. | ID único; nombre “Cliente nuevo”; cupo 30.000; saldo 0. | El cliente queda almacenado con el nombre indicado y `activo=1`. | La aserción de nombre y estado activo fue satisfecha en CI. | APROBADO | BD de pruebas; fixture `registro_pruebas`. |
+| UT-04 | RES-13 | `models/clientes.py` / Clientes | Modificar nombre, cupo y saldo de un cliente existente. | Nombre “Actualizado”; cupo 70.000; saldo 12.000. | La consulta posterior devuelve los tres valores actualizados. | La aserción de los tres campos fue satisfecha en CI. | APROBADO | Cliente temporal existente. |
+| UT-05 | RES-02 | `models/clientes.py` / Clientes | Ejecutar la eliminación lógica de un cliente. | ID del cliente temporal. | El registro permanece consultable y su campo `activo` queda en 0. | La aserción del estado inactivo fue satisfecha en CI. | APROBADO | Cliente temporal existente. |
+| UT-06 | RES-09 | `models/productos.py` / Productos | Consultar un producto existente y verificar precio y stock. | ID del producto de prueba. | La consulta devuelve precio 10.000 y stock 10. | Las aserciones de ID, precio y stock fueron satisfechas en CI. | APROBADO | BD de pruebas; fixture `datos_base`. |
+| UT-07 | RES-09 | `models/productos.py` / Productos | Marcar inactivo el producto y comprobar que no aparece en el listado. | ID temporal; actualización `activo=0`. | El método `consultar()` excluye el producto inactivo. | La aserción de exclusión del ID fue satisfecha en CI. | APROBADO | Producto temporal activo al inicio. |
+| UT-08 | RES-09 | `models/productos.py` / Productos | Crear un producto sin fotografía y consultar el registro. | ID único; nombre “Producto nuevo”; precio 2.500; stock 6; fotografía vacía. | El producto se persiste con fotografía vacía y `activo=1`. | Las aserciones de nombre, foto y estado fueron satisfechas en CI. | APROBADO | BD de pruebas; fixture `registro_pruebas`. |
+| UT-09 | RES-09 | `models/productos.py` / Productos | Modificar nombre, precio y stock sin reemplazar la fotografía. | Nombre “Editado”; precio 15.000; stock 8; archivo vacío. | La consulta posterior devuelve nombre, precio y stock actualizados. | Las aserciones de los tres campos fueron satisfechas en CI. | APROBADO | Producto temporal existente. |
+| UT-10 | RES-09 | `models/productos.py` / Productos | Ejecutar la eliminación lógica de un producto. | ID del producto temporal. | El registro queda con `activo=0`. | La aserción del estado inactivo fue satisfecha en CI. | APROBADO | Producto temporal existente. |
+| UT-11 | RES-05 | `models/ventas.py` / Ventas | Obtener nombre, precio y stock directamente desde la información del producto en BD. | ID del producto de prueba. | El método devuelve la tupla (10.000, 10, “Producto de prueba”). | La comparación de la tupla fue satisfecha en CI. | APROBADO | Producto activo con datos base. |
+| UT-12 | RES-09 | `models/ventas.py` / Ventas | Intentar obtener precio y stock de un producto inactivo o no disponible. | ID del producto de prueba después de eliminarlo lógicamente. | Se lanza `ValueError` con mensaje que indica que el producto no existe o está inactivo. | La excepción y el mensaje esperado fueron comprobados en CI. | APROBADO | Producto temporal existente; BD de pruebas. |
+| UT-13 | RES-04 | `models/ventas.py` / Ventas | Validar una operación cuyo importe es exactamente igual al cupo disponible. | Cupo 50.000; saldo 5.000; importe 45.000. | La validación permite la operación y no lanza excepción. | La llamada finalizó sin excepción en CI. | APROBADO | Cliente temporal con cupo disponible de 45.000. |
+| UT-14 | RES-04 | `models/ventas.py` / Ventas | Intentar una operación superior al cupo disponible por una unidad. | Cupo disponible 45.000; importe solicitado 45.001. | Se lanza `ValueError` por cupo insuficiente. | La excepción y el mensaje esperado fueron comprobados en CI. | APROBADO | Cliente temporal con cupo disponible de 45.000. |
+| UT-15 | RES-07 | `models/ventas.py` / Ventas | Intentar registrar una cabecera de venta para un cliente inexistente. | ID “CLIENTE_NO_EXISTE”; fecha 2026-12-01; crédito 1. | Se lanza `ValueError` indicando que el cliente no existe o está inactivo; no se registra una cabecera válida. | La excepción y el mensaje esperado fueron comprobados en CI. | APROBADO | BD de pruebas; ID inexistente. |
+| UT-16 | RES-06 | `models/ventas.py` / Ventas | Intentar agregar más unidades que las disponibles en inventario. | Stock 10; cantidad solicitada 11. | Se lanza `ValueError` por stock insuficiente y el stock permanece en 10. | La excepción fue comprobada y la consulta posterior confirmó stock 10 en CI. | APROBADO | Cliente, producto y cabecera temporal de venta. |
+| UT-17 | RES-11 | `models/ventas.py` / Ventas | Intentar agregar cantidades no positivas. Caso parametrizado: se ejecuta con 0 y con -3. | Cantidades 0 y -3; producto de prueba. | Para ambos valores se lanza `ValueError` indicando que la cantidad debe ser mayor a cero. | Las dos ejecuciones parametrizadas fueron aprobadas en CI. | APROBADO (2 ejecuciones) | Cliente, producto y cabecera temporal de venta. |
+| UT-18 | RES-04, RES-08 | `models/ventas.py` / Ventas | Agregar un ítem cuyo importe supera el cupo disponible y verificar que no cambien saldo ni stock. | 5 unidades × 10.000 = 50.000; cupo disponible 45.000; saldo inicial 5.000; stock 10. | Se lanza `ValueError`; saldo sigue en 5.000 y stock en 10. | La excepción fue comprobada y la consulta posterior confirmó saldo 5.000 y stock 10 en CI. | APROBADO | Cliente, producto y cabecera temporal de venta a crédito. |
+| UT-19 | RES-04 | `models/ventas.py` / Ventas | Intentar crear una cabecera a crédito cuando el saldo ya iguala el cupo. | Cupo 50.000; saldo 50.000; crédito 1. | Se lanza `ValueError` indicando que no hay cupo de crédito disponible. | La excepción y el mensaje esperado fueron comprobados en CI. | APROBADO | Cliente temporal modificado para tener disponible 0. |
 
 ### 7.1 Resumen de pruebas unitarias
 
-- Casos identificados: 19.
-- Ejecuciones efectivas: 20, porque UT-17 se ejecuta con dos valores.
-- Aprobados en la ejecución CI indicada: 20.
-- Fallidos en esa ejecución: 0.
+- Casos identificados: 20.
+- Ejecuciones efectivas esperadas: 23 (UT-17 con dos valores y UT-20 con tres).
+- El resultado de la nueva ejecución CI se consignará después de su finalización.
 
 ## 8. Matriz de pruebas de integración
 
@@ -124,20 +130,20 @@ Las pruebas de integración recorren rutas Flask, modelos y persistencia en MySQ
 
 | ID | Requisito / funcionalidad | Componentes integrados | Descripción del flujo de prueba | Datos de entrada | Resultado esperado | Resultado obtenido | Estado | Prerrequisitos |
 |---|---|---|---|---|---|---|---|---|
-| IT-01 | RES-06 | Cliente Flask + sesión + ruta `GET /clientes` | Solicitar el listado de clientes sin iniciar sesión. | Petición GET sin datos de sesión. | HTTP 302 y redirección a la ruta inicial (/). | La respuesta fue 302 y la cabecera Location terminó en “/”, según las aserciones de CI. | APROBADO | Aplicación Flask configurada; cliente sin sesión. |
-| IT-02 | RES-01, RES-06 | Flask + sesión + ruta de clientes + plantilla + BD | Solicitar el listado con una sesión autenticada y comprobar que se muestra el cliente temporal. | Sesión autenticada; ID de cliente creado por `datos_base`. | HTTP 200 y el ID del cliente aparece en el contenido de la respuesta. | La respuesta fue 200 y el ID apareció en el contenido, según las aserciones de CI. | APROBADO | Fixture `authenticated_client`; cliente temporal. |
-| IT-03 | RES-01 | Ruta `POST /guardacliente` + modelo Clientes + BD | Registrar un cliente desde el formulario HTTP y consultar su persistencia. | ID único; nombre “Cliente HTTP”; cupo 40.000; saldo 0. | HTTP 302 hacia /clientes y un registro persistido con el nombre indicado. | La respuesta redirigió a /clientes y la consulta encontró un único registro con el nombre esperado. | APROBADO | Sesión autenticada; BD de pruebas; registro de limpieza. |
-| IT-04 | RES-03, RES-05 | Ruta `POST /guardaventa` + modelo Ventas + modelo Clientes + BD | Registrar una cabecera de venta a crédito para el cliente temporal. | ID de cliente temporal; fecha 2026-12-01; crédito 1. | HTTP 302 hacia /ventas y cabecera de venta persistida asociada al cliente. | La respuesta redirigió a /ventas y la consulta encontró una cabecera asociada al cliente. | APROBADO | Sesión autenticada; cliente activo; fixture de limpieza. |
-| IT-05 | RES-03, RES-04, RES-05 | Ruta de detalle + Ventas + Productos + Clientes + BD | Agregar dos unidades a una venta a crédito y verificar detalle y efectos encadenados. | Cantidad 2; precio BD 10.000; stock inicial 10; saldo inicial 5.000. | HTTP 302 al detalle; total 20.000; valor pagado 0; stock 8; saldo 25.000; detalle cantidad 2 y precio 10.000. | Las consultas posteriores confirmaron total, valor pagado, stock, saldo, cantidad y precio esperados. | APROBADO | Sesión autenticada; cliente y producto activos; cabecera temporal. |
-| IT-06 | RES-01 | Ruta `POST /guardacliente` + modelo Clientes + BD | Enviar un identificador de cliente que ya existe y comprobar que no se sobrescribe. | ID existente; nombre “Duplicado”; cupo 1; saldo 0. | HTTP 200 con mensaje “Id ya existe”; el nombre original permanece. | La respuesta fue 200, incluyó el mensaje y el cliente conservó “Cliente de prueba”. | APROBADO | Sesión autenticada; cliente temporal existente. |
-| IT-07 | RES-04, RES-05 | Ruta `POST /detalleventa/<n>/agregar` + Ventas + Productos + Clientes + BD | Intentar agregar 11 unidades desde la ruta cuando solo hay 10 en stock. | Cantidad 11; stock 10; venta temporal de contado. | Redirección con error de stock; total 0, stock 10 y saldo 5.000 sin cambios. | La respuesta redirigió con `error=Stock`; los valores consultados fueron (0, 10, 5.000). | APROBADO | Sesión autenticada; cliente y producto activos; cabecera temporal. |
-| IT-08 | RES-03, RES-04, RES-05 | Rutas agregar, modificar y eliminar detalle + Ventas + Productos + Clientes + BD | Agregar 2 unidades, modificar a 3 y eliminar el ítem; verificar recálculos en cada paso. | Precio 10.000; stock inicial 10; saldo inicial 5.000; crédito 1. | Tras modificar: total 30.000, stock 7, saldo 35.000. Tras eliminar: total 0, stock 10, saldo 5.000. | Las consultas posteriores confirmaron los tres valores después de modificar y después de eliminar. | APROBADO | Sesión autenticada; cliente y producto activos; cabecera temporal. |
+| IT-01 | RES-10 | Cliente Flask + sesión + ruta `GET /clientes` | Solicitar el listado de clientes sin iniciar sesión. | Petición GET sin datos de sesión. | HTTP 302 y redirección a la ruta inicial (/). | La respuesta fue 302 y la cabecera Location terminó en “/”, según las aserciones de CI. | APROBADO | Aplicación Flask configurada; cliente sin sesión. |
+| IT-02 | RES-01, RES-10 | Flask + sesión + ruta de clientes + plantilla + BD | Solicitar el listado con una sesión autenticada y comprobar que se muestra el cliente temporal. | Sesión autenticada; ID de cliente creado por `datos_base`. | HTTP 200 y el ID del cliente aparece en el contenido de la respuesta. | La respuesta fue 200 y el ID apareció en el contenido, según las aserciones de CI. | APROBADO | Fixture `authenticated_client`; cliente temporal. |
+| IT-03 | RES-13, RES-10 | Ruta `POST /guardacliente` + modelo Clientes + BD | Registrar un cliente desde el formulario HTTP y consultar su persistencia. | ID único; nombre “Cliente HTTP”; cupo 40.000; saldo 0. | HTTP 302 hacia /clientes y un registro persistido con el nombre indicado. | La respuesta redirigió a /clientes y la consulta encontró un único registro con el nombre esperado. | APROBADO | Sesión autenticada; BD de pruebas; registro de limpieza. |
+| IT-04 | RES-07, RES-10 | Ruta `POST /guardaventa` + modelo Ventas + modelo Clientes + BD | Registrar una cabecera de venta a crédito para el cliente temporal. | ID de cliente temporal; fecha 2026-12-01; crédito 1. | HTTP 302 hacia /ventas y cabecera de venta persistida asociada al cliente. | La respuesta redirigió a /ventas y la consulta encontró una cabecera asociada al cliente. | APROBADO | Sesión autenticada; cliente activo; fixture de limpieza. |
+| IT-05 | RES-05, RES-08, RES-10 | Ruta de detalle + Ventas + Productos + Clientes + BD | Agregar dos unidades a una venta a crédito y verificar detalle y efectos encadenados. | Cantidad 2; precio BD 10.000; stock inicial 10; saldo inicial 5.000. | HTTP 302 al detalle; total 20.000; valor pagado 0; stock 8; saldo 25.000; detalle cantidad 2 y precio 10.000. | Las consultas posteriores confirmaron total, valor pagado, stock, saldo, cantidad y precio esperados. | APROBADO | Sesión autenticada; cliente y producto activos; cabecera temporal. |
+| IT-06 | RES-03, RES-10 | Ruta `POST /guardacliente` + modelo Clientes + BD | Enviar un identificador de cliente que ya existe y comprobar que no se sobrescribe. | ID existente; nombre “Duplicado”; cupo 1; saldo 0. | HTTP 200 con mensaje “Id ya existe”; el nombre original permanece. | La respuesta fue 200, incluyó el mensaje y el cliente conservó “Cliente de prueba”. | APROBADO | Sesión autenticada; cliente temporal existente. |
+| IT-07 | RES-06, RES-10 | Ruta `POST /detalleventa/<n>/agregar` + Ventas + Productos + Clientes + BD | Intentar agregar 11 unidades desde la ruta cuando solo hay 10 en stock. | Cantidad 11; stock 10; venta temporal de contado. | Redirección con error de stock; total 0, stock 10 y saldo 5.000 sin cambios. | La respuesta redirigió con `error=Stock`; los valores consultados fueron (0, 10, 5.000). | APROBADO | Sesión autenticada; cliente y producto activos; cabecera temporal. |
+| IT-08 | RES-08, RES-10 | Rutas agregar, modificar y eliminar detalle + Ventas + Productos + Clientes + BD | Agregar 2 unidades, modificar a 3 y eliminar el ítem; verificar recálculos en cada paso. | Precio 10.000; stock inicial 10; saldo inicial 5.000; crédito 1. | Tras modificar: total 30.000, stock 7, saldo 35.000. Tras eliminar: total 0, stock 10, saldo 5.000. | Las consultas posteriores confirmaron los tres valores después de modificar y después de eliminar. | APROBADO | Sesión autenticada; cliente y producto activos; cabecera temporal. |
 
 ### 8.1 Resumen de pruebas de integración
 
-- Casos identificados: 8.
-- Aprobados en la ejecución CI indicada: 8.
-- Fallidos en esa ejecución: 0.
+- Casos identificados: 10.
+- Ejecuciones efectivas esperadas: 26 (IT-09 con 16 rutas e IT-10 con dos endpoints).
+- El resultado de la nueva ejecución CI se consignará después de su finalización.
 
 ## 9. Aislamiento y limpieza de datos
 
@@ -172,7 +178,7 @@ No utilizar credenciales ni bases de datos productivas.
 
 ## 11. Evidencia de ejecución automatizada
 
-La ejecución de GitHub Actions verificada para el commit `8e52013a06d19ae14c8a3ab386f60fffff105435` reportó:
+La ejecución histórica de GitHub Actions verificada para el commit `8e52013a06d19ae14c8a3ab386f60fffff105435` reportó:
 
 - 28 elementos de prueba recopilados.
 - 28 aprobados.
@@ -197,3 +203,12 @@ Evidencia: [GitHub Actions – ejecución 49146277777](https://github.com/jhoann
 El entregable de pruebas se considera documentado cuando las matrices contienen identificación, requisito/funcionalidad, componente, descripción, entradas, resultado esperado, resultado obtenido, estado y prerrequisitos; la suite se ejecuta en una base aislada; y se conserva evidencia asociada a un commit concreto.
 
 La aceptación funcional y de seguridad del sistema requiere, además, corregir los defectos pendientes y aprobar sus pruebas de regresión. **No se declara el sistema libre de defectos únicamente por tener 28 pruebas automatizadas aprobadas.**
+
+
+## 14. Pruebas de regresión de seguridad incorporadas
+
+- **DEF-01 / IT-09:** prueba parametrizada de las rutas de gestión de clientes, productos y usuarios sin sesión. Se espera HTTP 302 a la página inicial y que la vista no ejecute la operación.
+- **DEF-02 / IT-10:** prueba parametrizada de cantidad no numérica en las rutas de agregar y modificar detalle. Se espera una redirección controlada con mensaje de validación, nunca un HTTP 500.
+- **DEF-03 / UT-20:** prueba parametrizada de identificadores con texto similar a una inyección SQL contra los modelos de clientes, productos y usuarios. Se espera una búsqueda literal sin devolver todos los registros.
+
+Los resultados de estas regresiones deben quedar en estado aprobado solo después de finalizar la ejecución CI sobre esta rama. La suite ampliada no sustituye una auditoría de seguridad especializada.
