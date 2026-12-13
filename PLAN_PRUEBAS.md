@@ -85,7 +85,7 @@ Los identificadores reales se generan con UUID en cada ejecución; por tanto, lo
 
 ## 6. Criterios de salida
 
-- Los 20 casos unitarios y los 10 casos de integración deben finalizar sin fallos. UT-17 y UT-20 están parametrizados y generan 23 ejecuciones unitarias; IT-09 e IT-10 generan 18 ejecuciones de integración.
+- Los 20 casos unitarios y los 11 casos de integración deben finalizar sin fallos. UT-17 y UT-20 están parametrizados y generan 23 ejecuciones unitarias; IT-09, IT-10 e IT-11 generan 27 ejecuciones de integración.
 - No deben quedar registros temporales creados por cada caso.
 - Los datos preexistentes de la base de pruebas deben conservarse.
 - La suite no debe conectarse a una base productiva.
@@ -138,11 +138,14 @@ Las pruebas de integración recorren rutas Flask, modelos y persistencia en MySQ
 | IT-06 | RES-03, RES-10 | Ruta `POST /guardacliente` + modelo Clientes + BD | Enviar un identificador de cliente que ya existe y comprobar que no se sobrescribe. | ID existente; nombre “Duplicado”; cupo 1; saldo 0. | HTTP 200 con mensaje “Id ya existe”; el nombre original permanece. | La respuesta fue 200, incluyó el mensaje y el cliente conservó “Cliente de prueba”. | APROBADO | Sesión autenticada; cliente temporal existente. |
 | IT-07 | RES-06, RES-10 | Ruta `POST /detalleventa/<n>/agregar` + Ventas + Productos + Clientes + BD | Intentar agregar 11 unidades desde la ruta cuando solo hay 10 en stock. | Cantidad 11; stock 10; venta temporal de contado. | Redirección con error de stock; total 0, stock 10 y saldo 5.000 sin cambios. | La respuesta redirigió con `error=Stock`; los valores consultados fueron (0, 10, 5.000). | APROBADO | Sesión autenticada; cliente y producto activos; cabecera temporal. |
 | IT-08 | RES-08, RES-10 | Rutas agregar, modificar y eliminar detalle + Ventas + Productos + Clientes + BD | Agregar 2 unidades, modificar a 3 y eliminar el ítem; verificar recálculos en cada paso. | Precio 10.000; stock inicial 10; saldo inicial 5.000; crédito 1. | Tras modificar: total 30.000, stock 7, saldo 35.000. Tras eliminar: total 0, stock 10, saldo 5.000. | Las consultas posteriores confirmaron los tres valores después de modificar y después de eliminar. | APROBADO | Sesión autenticada; cliente y producto activos; cabecera temporal. |
+| IT-09 | RES-10 | Rutas de clientes, productos y usuarios + decorador de sesión | Ejecutar 16 rutas de gestión mediante solicitudes anónimas. | Métodos GET/POST y rutas de alta, edición, actualización, baja y consulta. | Todas redirigen HTTP 302 a /. | Pendiente de registrar resultado de CI para el commit final. | PENDIENTE | Cliente Flask sin sesión. |
+| IT-10 | RES-11, RES-10 | Rutas de agregar y modificar detalle + modelo Ventas | Enviar cantidad no numérica a ambas rutas. | cantidad = "abc". | Redirección controlada con mensaje de cantidad entera; no HTTP 500. | Pendiente de registrar resultado de CI para el commit final. | PENDIENTE | Cliente Flask autenticado; endpoints de detalle. |
+| IT-11 | RES-10 | Ruta POST /guardacliente + sesión + tabla clientes | Enviar una solicitud de alta anónima y consultar si se persistió el ID. | Identificador aleatorio AN… y datos de cliente. | HTTP 302 y cero filas con ese identificador. | Pendiente de registrar resultado de CI para el commit final. | PENDIENTE | Cliente Flask sin sesión; BD de pruebas.
 
 ### 8.1 Resumen de pruebas de integración
 
-- Casos identificados: 10.
-- Ejecuciones efectivas esperadas: 26 (IT-09 con 16 rutas e IT-10 con dos endpoints).
+- Casos identificados: 11.
+- Ejecuciones efectivas esperadas: 27 (IT-09 con 16 rutas e IT-10 con dos endpoints).
 - El resultado de la nueva ejecución CI se consignará después de su finalización.
 
 ## 9. Aislamiento y limpieza de datos
@@ -202,13 +205,13 @@ Evidencia: [GitHub Actions – ejecución 49146277777](https://github.com/jhoann
 
 El entregable de pruebas se considera documentado cuando las matrices contienen identificación, requisito/funcionalidad, componente, descripción, entradas, resultado esperado, resultado obtenido, estado y prerrequisitos; la suite se ejecuta en una base aislada; y se conserva evidencia asociada a un commit concreto.
 
-La aceptación funcional y de seguridad del sistema requiere, además, corregir los defectos pendientes y aprobar sus pruebas de regresión. **No se declara el sistema libre de defectos únicamente por tener 28 pruebas automatizadas aprobadas.**
+La aceptación funcional y de seguridad del sistema requiere, además, corregir los defectos pendientes y aprobar sus pruebas de regresión. **No se declara el sistema libre de defectos únicamente por tener 50 pruebas automatizadas aprobadas.**
 
 
 ## 14. Pruebas de regresión de seguridad incorporadas
 
-- **DEF-01 / IT-09:** prueba parametrizada de las rutas de gestión de clientes, productos y usuarios sin sesión. Se espera HTTP 302 a la página inicial y que la vista no ejecute la operación.
+- **DEF-01 / IT-09 e IT-11:** prueba parametrizada de rutas de gestión sin sesión y comprobación de que una solicitud anónima no persiste un cliente.
 - **DEF-02 / IT-10:** prueba parametrizada de cantidad no numérica en las rutas de agregar y modificar detalle. Se espera una redirección controlada con mensaje de validación, nunca un HTTP 500.
 - **DEF-03 / UT-20:** prueba parametrizada de identificadores con texto similar a una inyección SQL contra los modelos de clientes, productos y usuarios. Se espera una búsqueda literal sin devolver todos los registros.
 
-Los resultados de estas regresiones deben quedar en estado aprobado solo después de finalizar la ejecución CI sobre esta rama. La suite ampliada no sustituye una auditoría de seguridad especializada.
+Los resultados de estas regresiones se marcarán aprobados únicamente cuando la ejecución CI del commit final las confirme. La suite ampliada no sustituye una auditoría de seguridad especializada.
