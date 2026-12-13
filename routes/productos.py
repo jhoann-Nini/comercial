@@ -15,8 +15,8 @@ def productos():
 @requiere_sesion
 def agregaproducto():
     """Presenta el formulario de alta de productos."""
-     datos = ["","",0,0]
-     return render_template("agregaproducto.html", datos=datos)
+    datos = ["","",0,0]
+    return render_template("agregaproducto.html", datos=datos)
 
 @app.route("/guardaproducto", methods=["POST"])
 @requiere_sesion
