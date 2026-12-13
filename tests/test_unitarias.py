@@ -7,6 +7,7 @@ from werkzeug.datastructures import FileStorage
 from models.clientes import Clientes
 from models.productos import Productos
 from models.ventas import Ventas
+from models.usuarios import Usuarios
 
 
 def foto_vacia():
@@ -156,3 +157,17 @@ def test_ut19_cabecera_credito_sin_cupo_falla(db, datos_base):
     Clientes().modificar([datos_base["id_cliente"], "Cliente de prueba", 50000, 50000])
     with pytest.raises(ValueError, match="no tiene cupo de crédito disponible"):
         Ventas().registrar_cabecera(datos_base["id_cliente"], "2026-12-01", 1)
+
+
+
+@pytest.mark.parametrize(
+    ("consulta", "identificador"),
+    [
+        (Clientes().consultar_id, "' OR '1'='1"),
+        (Productos().consultar_id, "' OR '1'='1"),
+        (Usuarios().consultar_id, "' OR '1'='1"),
+    ],
+)
+def test_ut20_identificadores_sql_maliciosos_no_alteran_consultas(db, consulta, identificador):
+    """Verifica que los identificadores se traten como valores y no como SQL."""
+    assert consulta(identificador) == []
