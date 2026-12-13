@@ -3,10 +3,10 @@
 **Versión del plan:** actualización de matrices para el entregable académico  
 **Repositorio:** `jhoann-Nini/comercial`  
 **Rama de documentación:** `docs/matrices-pruebas-entregable`  
-**Versión de código tomada como base:** `main`, commit `8e52013a06d19ae14c8a3ab386f60fffff105435`  
-**Última ejecución CI verificada:** GitHub Actions, ejecución `49146277777` (28 pruebas aprobadas).
+**Versión de código tomada como base:** `main`, commit `01a74cbee1bf8fce4d1d56bc65721f0f16034c82`  
+**Última ejecución CI verificada:** GitHub Actions, ejecución `49149279960` (50 pruebas aprobadas).
 
-> **Alcance de esta versión:** este documento completa la trazabilidad y los campos de las matrices solicitados en el entregable. Los resultados obtenidos se consignan con base en las aserciones de la suite y en la ejecución de CI indicada. Los defectos exploratorios de seguridad y validación se mantienen como hallazgos pendientes; que la suite pase no significa que esos defectos estén corregidos.
+> **Alcance de esta versión:** este documento completa la trazabilidad y los campos de las matrices solicitados en el entregable. Los resultados obtenidos se consignan con base en las aserciones de la suite y en la ejecución de CI indicada. Los tres defectos exploratorios iniciales se corrigieron en esta rama y se cubrieron con pruebas de regresión. La ejecución CI aprobó los 50 casos parametrizados; esto valida los escenarios incluidos, no todos los riesgos posibles.
 
 ## 1. Objetivo
 
@@ -22,7 +22,7 @@ Incluye:
 - Consultar precio y stock desde la base de datos.
 - Crear cabeceras y administrar detalles de venta.
 - Verificar los cambios en total de venta, stock y saldo del cliente.
-- Comprobar las rutas Flask cubiertas por los casos IT-01 a IT-08.
+- Comprobar las rutas Flask cubiertas por los casos IT-01 a IT-11.
 - Verificar el aislamiento y la limpieza de los datos temporales.
 
 No incluye pruebas de carga, pruebas de penetración, auditoría exhaustiva de seguridad, pruebas visuales en navegador ni servicios externos. Los defectos exploratorios encontrados se registran por separado y requieren pruebas de regresión cuando sean corregidos.
@@ -181,19 +181,19 @@ No utilizar credenciales ni bases de datos productivas.
 
 ## 11. Evidencia de ejecución automatizada
 
-La ejecución histórica de GitHub Actions verificada para el commit `8e52013a06d19ae14c8a3ab386f60fffff105435` reportó:
+La ejecución de GitHub Actions para el commit `01a74cbee1bf8fce4d1d56bc65721f0f16034c82` reportó:
 
-- 28 elementos de prueba recopilados.
-- 28 aprobados.
+- 50 elementos recopilados.
+- 50 aprobados.
 - 0 fallidos.
-- Tiempo informado por Pytest: 0,32 segundos.
-- Entorno de CI observado en los logs: Python 3.11.18 y MySQL 8.0.46.
+- Tiempo de Pytest: 0,27 segundos.
+- Entorno: Python 3.12.16, Pytest 9.2.0 y MySQL 8.0.46.
 
-Evidencia: [GitHub Actions – ejecución 49146277777](https://github.com/jhoann-Nini/comercial/actions/runs/49146277777).
+Evidencia: [GitHub Actions – ejecución 49149279960](https://github.com/jhoann-Nini/comercial/actions/runs/49149279960).
 
-**Importante:** el resultado de esta suite no cubre todos los riesgos del sistema. Los defectos exploratorios relacionados con controles de sesión en rutas de escritura, consultas SQL construidas con datos externos y conversión de cantidades no numéricas deben mantenerse en el registro de defectos hasta su corrección y verificación mediante pruebas de regresión.
+**Importante:** la suite valida los escenarios automatizados; no equivale a una auditoría de penetración ni descarta defectos fuera de su alcance.
 
-## 12. Hallazgos exploratorios pendientes de regresión
+## 12. Hallazgos exploratorios y estado tras la corrección
 
 | ID de defecto | Hallazgo | Riesgo | Estado de QA | Prueba de regresión requerida |
 |---|---|---|---|---|
