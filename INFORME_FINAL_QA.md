@@ -11,9 +11,9 @@
 
 ## Resumen ejecutivo
 
-Se completó la documentación de funciones y métodos del código Python propio, se corrigieron los tres defectos exploratorios DEF-01, DEF-02 y DEF-03 y se incorporaron pruebas de regresión. La suite de CI ejecutó **50 pruebas: 50 aprobadas, 0 fallidas** en Python 3.12.16, Pytest 9.2.0 y MySQL 8.0.46.
+Se completó la documentación de funciones y métodos del código Python propio, se corrigieron los tres defectos exploratorios DEF-01, DEF-02 y DEF-03 y se incorporaron pruebas de regresión. La suite de CI ejecutó **52 pruebas: 52 aprobadas, 0 fallidas** en Python 3.12.16, Pytest 9.2.0 y MySQL 8.0.46.
 
-La matriz ampliada contiene 20 casos unitarios (23 ejecuciones por parametrización) y 11 casos de integración (27 ejecuciones por parametrización). Se agregó documentación general y técnica. Los cambios están en una rama de trabajo y en el PR #3; no se han fusionado a `main`.
+La matriz ampliada contiene 20 casos unitarios (23 ejecuciones por parametrización) y 11 casos de integración (29 ejecuciones por parametrización). Se agregó documentación general y técnica. Los cambios están en una rama de trabajo y en el PR #3; no se han fusionado a `main`.
 
 ## 1. Objetivos
 
@@ -59,7 +59,7 @@ Los docstrings describen el propósito y, según corresponda, argumentos, retorn
 
 | ID | Defecto original | Corrección aplicada | Prueba de regresión | Resultado |
 |---|---|---|---|---|
-| DEF-01 | Rutas de gestión de clientes permitían operaciones sin sesión; el riesgo se extendía a productos y usuarios. | Se incorporó el decorador `@requiere_sesion` a las rutas de gestión de clientes, productos y usuarios. La ruta pública `/login` permanece disponible para autenticación. | IT-09 prueba 16 rutas sin sesión. IT-11 comprueba que un POST anónimo no persiste un cliente. | Aprobado en CI. |
+| DEF-01 | Rutas de gestión de clientes permitían operaciones sin sesión; el riesgo se extendía a productos y usuarios. | Se incorporó el decorador `@requiere_sesion` a las rutas de gestión de clientes, productos y usuarios. La ruta pública `/login` permanece disponible para autenticación. | IT-09 prueba 18 rutas sin sesión. IT-11 comprueba que un POST anónimo no persiste un cliente. | Aprobado en CI. |
 | DEF-02 | La conversión de cantidad a entero podía ocurrir fuera del manejo de errores y producir HTTP 500. | La conversión se realiza dentro de un bloque de validación y responde con un mensaje controlado cuando la entrada no es un entero. | IT-10 prueba cantidad `abc` en agregar y modificar detalle. | Aprobado en CI. |
 | DEF-03 | Los modelos de clientes interpolaban identificadores y datos directamente en consultas SQL. | Se parametrizaron consultas de clientes, productos y usuarios. El ejemplo de pruebas del profesor también fue actualizado para usar parámetros en sus consultas dinámicas. | UT-20 prueba un identificador similar a una inyección SQL contra los tres modelos. | Aprobado en CI. |
 
