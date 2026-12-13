@@ -107,3 +107,52 @@ def test_ut14_credito_superior_al_cupo_disponible_falla(db, datos_base):
 def test_ut15_cliente_inexistente_no_registra_cabecera(db):
     with pytest.raises(ValueError, match="no existe o está inactivo"):
         Ventas().registrar_cabecera("CLIENTE_NO_EXISTE", "2026-12-01", 1)
+
+
+# --- Casos adicionales: stock, cantidades inválidas y cupo en el detalle ---
+
+def _crear_venta(registro_pruebas, id_cliente, credito=1):
+    from models.ventas import mis_ventas
+    numero = mis_ventas.registrar_cabecera(id_cliente, "2026-12-01", credito)
+    registro_pruebas["ventas"].add(numero)
+    return numero
+
+
+def _valor(db, sql, parametros):
+    cursor = db.cursor()
+    try:
+        cursor.execute(sql, parametros)
+        return int(cursor.fetchone()[0])
+    finally:
+        cursor.close()
+
+
+def test_ut16_cantidad_superior_al_stock_falla(db, datos_base, registro_pruebas):
+    numero = _crear_venta(registro_pruebas, datos_base["id_cliente"])
+    with pytest.raises(ValueError, match="Stock insuficiente"):
+        Ventas().agregar_item_detalle(numero, datos_base["id_producto"], 11)
+    stock = _valor(db, "SELECT stock FROM productos WHERE id_producto=%s", (datos_base["id_producto"],))
+    assert stock == 10
+
+
+@pytest.mark.parametrize("cantidad", [0, -3])
+def test_ut17_cantidad_cero_o_negativa_falla(db, datos_base, registro_pruebas, cantidad):
+    numero = _crear_venta(registro_pruebas, datos_base["id_cliente"])
+    with pytest.raises(ValueError, match="mayor a cero"):
+        Ventas().agregar_item_detalle(numero, datos_base["id_producto"], cantidad)
+
+
+def test_ut18_item_que_supera_el_cupo_falla(db, datos_base, registro_pruebas):
+    # 5 unidades x 10000 = 50000 > cupo disponible de 45000
+    numero = _crear_venta(registro_pruebas, datos_base["id_cliente"])
+    with pytest.raises(ValueError, match="Cupo insuficiente"):
+        Ventas().agregar_item_detalle(numero, datos_base["id_producto"], 5)
+    saldo = _valor(db, "SELECT saldo FROM clientes WHERE id_cliente=%s", (datos_base["id_cliente"],))
+    stock = _valor(db, "SELECT stock FROM productos WHERE id_producto=%s", (datos_base["id_producto"],))
+    assert (saldo, stock) == (5000, 10)
+
+
+def test_ut19_cabecera_credito_sin_cupo_falla(db, datos_base):
+    Clientes().modificar([datos_base["id_cliente"], "Cliente de prueba", 50000, 50000])
+    with pytest.raises(ValueError, match="no tiene cupo de crédito disponible"):
+        Ventas().registrar_cabecera(datos_base["id_cliente"], "2026-12-01", 1)
