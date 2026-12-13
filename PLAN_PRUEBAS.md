@@ -183,7 +183,7 @@ No utilizar credenciales ni bases de datos productivas.
 
 ## 11. Evidencia de ejecución automatizada
 
-La ejecución de GitHub Actions para el commit `01a74cbee1bf8fce4d1d56bc65721f0f16034c82` reportó:
+La ejecución de GitHub Actions para el commit `2b0306838d41f5ca53f58d5b6406d2dd43c11ae1` reportó:
 
 - 52 elementos recopilados.
 - 52 aprobados.
@@ -191,7 +191,7 @@ La ejecución de GitHub Actions para el commit `01a74cbee1bf8fce4d1d56bc65721f0f
 - Tiempo de Pytest: 0,27 segundos.
 - Entorno: Python 3.12.16, Pytest 9.2.0 y MySQL 8.0.46.
 
-Evidencia: [GitHub Actions – ejecución 49149279960](https://github.com/jhoann-Nini/comercial/actions/runs/49149279960).
+Evidencia: [GitHub Actions – ejecución 49149775226](https://github.com/jhoann-Nini/comercial/actions/runs/49149775226).
 
 **Importante:** la suite valida los escenarios automatizados; no equivale a una auditoría de penetración ni descarta defectos fuera de su alcance.
 
