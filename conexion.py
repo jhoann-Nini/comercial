@@ -1,4 +1,5 @@
 from datetime import timedelta
+from functools import wraps
 import hashlib
 import os
 from random import randint
@@ -46,3 +47,23 @@ def _obtener_config_bd():
 
 mi_db = mysql.connector.connect(**_obtener_config_bd())
 mi_cursor = mi_db.cursor()
+
+
+
+def requiere_sesion(vista):
+    """Protege una vista Flask y redirige a inicio cuando no hay sesión.
+
+    Args:
+        vista: Función de vista que requiere una sesión autenticada.
+
+    Returns:
+        function: Vista envuelta con la validación de sesión.
+    """
+    @wraps(vista)
+    def vista_protegida(*args, **kwargs):
+        """Ejecuta la vista únicamente cuando existe una sesión iniciada."""
+        if session.get("login") is not True:
+            return redirect("/")
+        return vista(*args, **kwargs)
+
+    return vista_protegida
