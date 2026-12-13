@@ -118,6 +118,8 @@ Los identificadores reales se generan con UUID en cada ejecución; por tanto, lo
 | UT-18 | RES-04, RES-08 | `models/ventas.py` / Ventas | Agregar un ítem cuyo importe supera el cupo disponible y verificar que no cambien saldo ni stock. | 5 unidades × 10.000 = 50.000; cupo disponible 45.000; saldo inicial 5.000; stock 10. | Se lanza `ValueError`; saldo sigue en 5.000 y stock en 10. | La excepción fue comprobada y la consulta posterior confirmó saldo 5.000 y stock 10 en CI. | APROBADO | Cliente, producto y cabecera temporal de venta a crédito. |
 | UT-19 | RES-04 | `models/ventas.py` / Ventas | Intentar crear una cabecera a crédito cuando el saldo ya iguala el cupo. | Cupo 50.000; saldo 50.000; crédito 1. | Se lanza `ValueError` indicando que no hay cupo de crédito disponible. | La excepción y el mensaje esperado fueron comprobados en CI. | APROBADO | Cliente temporal modificado para tener disponible 0. |
 
+| UT-20 | RES-12 | `models/clientes.py`, `models/productos.py` y `models/usuarios.py` | Consultar cada modelo con una cadena que simula inyección SQL. | Identificador = "' OR '1'='1". | Cada consulta trata el texto como un valor literal y no devuelve todos los registros. | Los tres métodos devolvieron lista vacía en la ejecución CI. | APROBADO | BD de pruebas con registros; métodos de consulta disponibles. |
+
 ### 7.1 Resumen de pruebas unitarias
 
 - Casos identificados: 20.
