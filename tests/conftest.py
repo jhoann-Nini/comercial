@@ -25,6 +25,7 @@ from conexion import mi_db
 
 @pytest.fixture
 def db():
+    """Proporciona la conexión MySQL compartida y confirma operaciones del caso."""
     if not mi_db.is_connected():
         mi_db.reconnect(attempts=2, delay=1)
     yield mi_db
@@ -33,6 +34,7 @@ def db():
 
 @pytest.fixture
 def registro_pruebas(db):
+    """Registra IDs temporales y elimina ventas, detalles, productos y clientes al finalizar."""
     registro = {"clientes": set(), "productos": set(), "ventas": set()}
     yield registro
     cursor = db.cursor()
@@ -58,6 +60,7 @@ def registro_pruebas(db):
 
 @pytest.fixture
 def datos_base(db, registro_pruebas):
+    """Crea un cliente y producto únicos para el caso y devuelve sus identificadores."""
     sufijo = uuid.uuid4().hex[:9].upper()
     cliente, producto = f"CT{sufijo}"[:15], f"PT{sufijo}"[:15]
     registro_pruebas["clientes"].add(cliente)
@@ -82,12 +85,14 @@ def datos_base(db, registro_pruebas):
 
 @pytest.fixture
 def client():
+    """Crea un cliente HTTP de pruebas para la aplicación Flask."""
     app.config.update(TESTING=True)
     return app.test_client()
 
 
 @pytest.fixture
 def authenticated_client(client):
+    """Devuelve el cliente HTTP con una sesión de prueba autenticada."""
     with client.session_transaction() as session:
         session.update({"login": True, "nombre": "Tester", "rol": "a"})
     return client
