@@ -11,8 +11,10 @@ import routes.ventas
 # ==============================================================================
 
 class Test_ventas_y_clientes:
+    """Pruebas de ejemplo del docente; no son descubiertas por pytest.ini."""
 
     def setup_class(self):
+        """Prepara registros temporales y un cliente Flask autenticado para las pruebas de ejemplo."""
         # Preparación de datos base en la BD y cliente de pruebas de Flask
         self.url = "http://localhost:5080"
         self.id_cliente_prueba = "CLI-PYTEST-01"
@@ -44,6 +46,7 @@ class Test_ventas_y_clientes:
             sesion["login"] = True
 
     def teardown_class(self):
+        """Elimina los registros temporales creados por la clase de pruebas."""
         # Limpia los registros creados durante las pruebas para dejar la BD limpia
         mi_cursor.execute(f"DELETE FROM detalle_venta WHERE id_producto='{self.id_producto_prueba}'")
         mi_cursor.execute(f"DELETE FROM venta WHERE id_cliente='{self.id_cliente_prueba}'")
@@ -53,6 +56,7 @@ class Test_ventas_y_clientes:
 
     @pytest.fixture
     def limpiar_ventas_prueba(self):
+        """Fixture que revierte ventas, saldo y stock después de cada prueba."""
         # Fixture de apoyo para limpiar ventas creadas en cada prueba y no afectar las siguientes
         yield
         mi_cursor.execute(f"DELETE FROM detalle_venta WHERE id_producto='{self.id_producto_prueba}'")
@@ -70,6 +74,7 @@ class Test_ventas_y_clientes:
     # ==========================================================================
 
     def test_consultar_cliente_por_id(self):
+        """Comprueba la consulta de un cliente por su identificador."""
         # Prueba unitaria: verifica que Clientes.consultar_id retorne el cliente creado en setup_class
         modelo_clientes = Clientes()
         resultado = modelo_clientes.consultar_id(self.id_cliente_prueba)
@@ -87,6 +92,7 @@ class Test_ventas_y_clientes:
         ]
     )
     def test_verificar_cupo_cliente_parametrizado(self, deuda_requerida, debe_fallar):
+        """Verifica valores válidos y límites excedidos de cupo de crédito."""
         # Prueba unitaria parametrizada: valida la regla de cupo disponible (cupo - saldo)
         modelo_ventas = Ventas()
 
@@ -98,6 +104,7 @@ class Test_ventas_y_clientes:
             assert True
 
     def test_registrar_cabecera_sin_cupo_disponible_lanza_error(self, limpiar_ventas_prueba):
+        """Comprueba que una cabecera a crédito falle cuando no hay cupo."""
         # Prueba unitaria: verifica que no se permita registrar una venta a crédito si cupo == saldo
         mi_cursor.execute(
             f"UPDATE clientes SET saldo=50000 WHERE id_cliente='{self.id_cliente_prueba}'"
@@ -114,6 +121,7 @@ class Test_ventas_y_clientes:
     # ==========================================================================
 
     def test_integracion_crear_venta_y_agregar_detalle_por_rutas(self, limpiar_ventas_prueba):
+        """Verifica el flujo HTTP de creación de venta y agregado de detalle."""
         # Prueba de integración: envía POST a /guardaventa y luego POST a /detalleventa/<num>/agregar,
         # verificando la respuesta HTTP, la actualización de stock del producto y el saldo del cliente
         resp_venta = self.cliente_flask.post(
