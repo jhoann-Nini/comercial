@@ -31,10 +31,7 @@ def test_it03_crear_cliente_desde_ruta_y_persistir(authenticated_client, db, reg
     assert len(fila) == 1 and fila[0][1] == "Cliente HTTP"
 
 
-def test_it04_registrar_cabecera_venta_desde_ruta(
-    """Verifica la creación HTTP de una cabecera de venta."""
-    authenticated_client, db, datos_base, registro_pruebas
-):
+def test_it04_registrar_cabecera_venta_desde_ruta(\n    authenticated_client, db, datos_base, registro_pruebas\n):\n    """Verifica la creación HTTP de una cabecera de venta."""
     response = authenticated_client.post(
         "/guardaventa",
         data={"id_cliente": datos_base["id_cliente"], "fecha": "2026-12-01", "credito": "1"},
@@ -54,10 +51,7 @@ def test_it04_registrar_cabecera_venta_desde_ruta(
         cursor.close()
 
 
-def test_it05_agregar_detalle_actualiza_total_stock_y_saldo(
-    """Comprueba los efectos del detalle en total, inventario y saldo."""
-    authenticated_client, db, datos_base, registro_pruebas
-):
+def test_it05_agregar_detalle_actualiza_total_stock_y_saldo(\n    authenticated_client, db, datos_base, registro_pruebas\n):\n    """Comprueba los efectos del detalle en total, inventario y saldo."""
     from models.ventas import mis_ventas
     numero = mis_ventas.registrar_cabecera(datos_base["id_cliente"], "2026-12-01", 1)
     registro_pruebas["ventas"].add(numero)
@@ -131,10 +125,7 @@ def test_it07_agregar_mas_que_el_stock_por_ruta(authenticated_client, db, datos_
     assert _valores(db, numero, datos_base["id_producto"], datos_base["id_cliente"]) == (0, 10, 5000)
 
 
-def test_it08_modificar_y_eliminar_item_recalcula_en_cadena(
-    """Comprueba el recálculo encadenado al modificar y eliminar un ítem."""
-    authenticated_client, db, datos_base, registro_pruebas
-):
+def test_it08_modificar_y_eliminar_item_recalcula_en_cadena(\n    authenticated_client, db, datos_base, registro_pruebas\n):\n    """Comprueba el recálculo encadenado al modificar y eliminar un ítem."""
     from models.ventas import mis_ventas
     numero = mis_ventas.registrar_cabecera(datos_base["id_cliente"], "2026-12-01", 1)
     registro_pruebas["ventas"].add(numero)
