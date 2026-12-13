@@ -61,8 +61,8 @@ class Test_ventas_y_clientes:
         """Fixture que revierte ventas, saldo y stock después de cada prueba."""
         # Fixture de apoyo para limpiar ventas creadas en cada prueba y no afectar las siguientes
         yield
-        mi_cursor.execute(f"DELETE FROM detalle_venta WHERE id_producto='{self.id_producto_prueba}'")
-        mi_cursor.execute(f"DELETE FROM venta WHERE id_cliente='{self.id_cliente_prueba}'")
+        mi_cursor.execute("DELETE FROM detalle_venta WHERE id_producto=%s", (self.id_producto_prueba,))
+        mi_cursor.execute("DELETE FROM venta WHERE id_cliente=%s", (self.id_cliente_prueba,))
         mi_cursor.execute(
             "UPDATE clientes SET saldo=%s, cupo_credito=%s WHERE id_cliente=%s",
             (5000, 50000, self.id_cliente_prueba)
