@@ -161,11 +161,15 @@ def agregardetalleventa(num_venta):
         id_producto = request.form.get("id_producto", "")
         try:
             cantidad = int(request.form.get("cantidad", ""))
+        except (TypeError, ValueError):
+            return redirect(
+                f"/detalleventa/{num_venta}?error=La cantidad debe ser un número entero."
+            )
+        try:
             mis_ventas.agregar_item_detalle(num_venta, id_producto, cantidad)
             return redirect(f"/detalleventa/{num_venta}")
-        except (TypeError, ValueError) as err:
-            mensaje = str(err) or "La cantidad debe ser un número entero."
-            return redirect(f"/detalleventa/{num_venta}?error={mensaje}")
+        except ValueError as err:
+            return redirect(f"/detalleventa/{num_venta}?error={err}")
     else:
         return redirect("/")
 
@@ -177,11 +181,15 @@ def modificardetalleventa(num_venta):
         id_producto = request.form.get("id_producto", "")
         try:
             cantidad = int(request.form.get("cantidad", ""))
+        except (TypeError, ValueError):
+            return redirect(
+                f"/detalleventa/{num_venta}?error=La cantidad debe ser un número entero."
+            )
+        try:
             mis_ventas.modificar_item_detalle(num_venta, id_producto, cantidad)
             return redirect(f"/detalleventa/{num_venta}")
-        except (TypeError, ValueError) as err:
-            mensaje = str(err) or "La cantidad debe ser un número entero."
-            return redirect(f"/detalleventa/{num_venta}?error={mensaje}")
+        except ValueError as err:
+            return redirect(f"/detalleventa/{num_venta}?error={err}")
     else:
         return redirect("/")
 
