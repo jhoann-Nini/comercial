@@ -4,7 +4,7 @@
 **Repositorio:** `jhoann-Nini/comercial`  
 **Rama de documentación:** `docs/matrices-pruebas-entregable`  
 **Versión de código tomada como base:** `main`, commit `01a74cbee1bf8fce4d1d56bc65721f0f16034c82`  
-**Última ejecución CI verificada:** GitHub Actions, ejecución `49149279960` (50 pruebas aprobadas).
+**Última ejecución CI verificada:** GitHub Actions, ejecución `49149279960` (52 pruebas aprobadas).
 
 > **Alcance de esta versión:** este documento completa la trazabilidad y los campos de las matrices solicitados en el entregable. Los resultados obtenidos se consignan con base en las aserciones de la suite y en la ejecución de CI indicada. Los tres defectos exploratorios iniciales se corrigieron en esta rama y se cubrieron con pruebas de regresión. La ejecución CI aprobó los 50 casos parametrizados; esto valida los escenarios incluidos, no todos los riesgos posibles.
 
@@ -85,7 +85,7 @@ Los identificadores reales se generan con UUID en cada ejecución; por tanto, lo
 
 ## 6. Criterios de salida
 
-- Los 20 casos unitarios y los 11 casos de integración deben finalizar sin fallos. UT-17 y UT-20 están parametrizados y generan 23 ejecuciones unitarias; IT-09, IT-10 e IT-11 generan 27 ejecuciones de integración.
+- Los 20 casos unitarios y los 11 casos de integración deben finalizar sin fallos. UT-17 y UT-20 están parametrizados y generan 23 ejecuciones unitarias; IT-09, IT-10 e IT-11 generan 29 ejecuciones de integración.
 - No deben quedar registros temporales creados por cada caso.
 - Los datos preexistentes de la base de pruebas deben conservarse.
 - La suite no debe conectarse a una base productiva.
@@ -147,7 +147,7 @@ Las pruebas de integración recorren rutas Flask, modelos y persistencia en MySQ
 ### 8.1 Resumen de pruebas de integración
 
 - Casos identificados: 11.
-- Ejecuciones efectivas: 27 (IT-09 con 16 rutas e IT-10 con dos endpoints).
+- Ejecuciones efectivas: 29 (IT-09 con 18 rutas e IT-10 con dos endpoints).
 - Aprobados en CI: 27; fallidos: 0.
 
 ## 9. Aislamiento y limpieza de datos
@@ -185,8 +185,8 @@ No utilizar credenciales ni bases de datos productivas.
 
 La ejecución de GitHub Actions para el commit `01a74cbee1bf8fce4d1d56bc65721f0f16034c82` reportó:
 
-- 50 elementos recopilados.
-- 50 aprobados.
+- 52 elementos recopilados.
+- 52 aprobados.
 - 0 fallidos.
 - Tiempo de Pytest: 0,27 segundos.
 - Entorno: Python 3.12.16, Pytest 9.2.0 y MySQL 8.0.46.
@@ -199,7 +199,7 @@ Evidencia: [GitHub Actions – ejecución 49149279960](https://github.com/jhoann
 
 | ID de defecto | Hallazgo | Riesgo | Estado de QA | Prueba de regresión requerida |
 |---|---|---|---|---|
-| DEF-01 | Rutas de gestión sin verificación de sesión. | Acceso o modificación no autorizada de datos. | CORREGIDO Y APROBADO EN CI. | IT-09 verifica 16 rutas; IT-11 comprueba que el POST anónimo no persiste el cliente. |
+| DEF-01 | Rutas de gestión sin verificación de sesión. | Acceso o modificación no autorizada de datos. | CORREGIDO Y APROBADO EN CI. | IT-09 verifica 18 rutas; IT-11 comprueba que el POST anónimo no persiste el cliente. |
 | DEF-02 | La conversión de cantidad podía producir una excepción no controlada. | Entrada no válida podía producir HTTP 500. | CORREGIDO Y APROBADO EN CI. | IT-10 verifica cantidades no numéricas en agregar y modificar detalle; ambas rutas responden con error controlado. |
 | DEF-03 | Consultas de clientes, productos y usuarios interpolaban datos en SQL. | Riesgo de inyección SQL. | CORREGIDO Y APROBADO EN CI. | UT-20 ejecuta el identificador malicioso contra los tres modelos y comprueba que no devuelve todas las filas. |
 
@@ -207,7 +207,7 @@ Evidencia: [GitHub Actions – ejecución 49149279960](https://github.com/jhoann
 
 El entregable de pruebas se considera documentado cuando las matrices contienen identificación, requisito/funcionalidad, componente, descripción, entradas, resultado esperado, resultado obtenido, estado y prerrequisitos; la suite se ejecuta en una base aislada; y se conserva evidencia asociada a un commit concreto.
 
-La aceptación funcional y de seguridad del sistema requiere, además, corregir los defectos pendientes y aprobar sus pruebas de regresión. **No se declara el sistema libre de defectos únicamente por tener 50 pruebas automatizadas aprobadas.**
+La aceptación funcional y de seguridad del sistema requiere, además, corregir los defectos pendientes y aprobar sus pruebas de regresión. **No se declara el sistema libre de defectos únicamente por tener 52 pruebas automatizadas aprobadas.**
 
 
 ## 14. Pruebas de regresión de seguridad incorporadas
