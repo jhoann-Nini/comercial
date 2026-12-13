@@ -3,6 +3,7 @@ from models.usuarios import mis_usuarios
 
 @app.route("/login", methods=["POST"])
 def login():
+    """Valida credenciales y establece los datos de sesión del usuario."""
     usuario = request.form["usuario"]
     contrasena = request.form["contrasena"]
     resultado = mis_usuarios.login(usuario,contrasena)
