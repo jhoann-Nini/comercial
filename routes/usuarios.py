@@ -29,8 +29,8 @@ def usuarios():
 @requiere_sesion
 def agregausuario():
     """Presenta el formulario de alta de usuarios."""
-     datos = ["","","","o"]
-     return render_template("agregausuario.html", datos=datos)
+    datos = ["","","","o"]
+    return render_template("agregausuario.html", datos=datos)
 
 @app.route("/guardausuario", methods=["POST"])
 @requiere_sesion
