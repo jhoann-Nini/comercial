@@ -1,4 +1,7 @@
 import uuid
+from io import BytesIO
+
+import pytest
 def test_it01_ruta_clientes_sin_sesion_redirige(client):
     response = client.get("/clientes")
     assert response.status_code == 302
@@ -138,3 +141,48 @@ def test_it08_modificar_y_eliminar_item_recalcula_en_cadena(
     response = authenticated_client.get(f"/detalleventa/{numero}/eliminar/{producto}")
     assert response.status_code == 302
     assert _valores(db, numero, producto, cliente) == (0, 10, 5000)
+
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "data"),
+    [
+        ("get", "/agregacliente", None),
+        ("post", "/guardacliente", {"id": "NOAUTH01", "nombre": "X", "cupo": "1", "saldo": "0"}),
+        ("get", "/modificacliente/NOAUTH01", None),
+        ("post", "/actualizacliente", {"id": "NOAUTH01", "nombre": "X", "cupo": "1", "saldo": "0"}),
+        ("get", "/eliminacliente/NOAUTH01", None),
+        ("get", "/consulta_id/NOAUTH01", None),
+        ("get", "/agregaproducto", None),
+        ("post", "/guardaproducto", {"id": "NOAUTH02", "nombre": "X", "precio": "1", "stock": "1", "foto": (BytesIO(b""), "")}),
+        ("get", "/modificaproducto/NOAUTH02", None),
+        ("post", "/actualizaproducto", {"id": "NOAUTH02", "nombre": "X", "precio": "1", "stock": "1", "foto": (BytesIO(b""), "")}),
+        ("get", "/eliminaproducto/NOAUTH02", None),
+        ("get", "/agregausuario", None),
+        ("post", "/guardausuario", {"usuario": "NOAUTH", "nombre": "X", "contrasena": "x", "rol": "o"}),
+        ("get", "/modificausuario/NOAUTH", None),
+        ("post", "/actualizausuario", {"usuario": "NOAUTH", "nombre": "X", "contrasena": "x", "rol": "o"}),
+        ("get", "/eliminausuario/NOAUTH", None),
+    ],
+)
+def test_it09_rutas_de_gestion_requieren_sesion(client, method, path, data):
+    """Verifica que rutas de clientes, productos y usuarios rechacen sesiones ausentes."""
+    response = getattr(client, method)(path, data=data)
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/")
+
+
+@pytest.mark.parametrize(
+    ("path", "data"),
+    [
+        ("/detalleventa/1/agregar", {"id_producto": "101", "cantidad": "abc"}),
+        ("/detalleventa/1/modificar", {"id_producto": "101", "cantidad": "abc"}),
+    ],
+)
+def test_it10_cantidad_no_numerica_no_produce_error_500(
+    authenticated_client, path, data
+):
+    """Comprueba que una cantidad no numérica se maneje como error de validación."""
+    response = authenticated_client.post(path, data=data)
+    assert response.status_code == 302
+    assert "error=" in response.headers["Location"]
