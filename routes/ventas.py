@@ -6,7 +6,9 @@ from models.clientes import mis_clientes
 from models.productos import mis_productos
 
 @app.route("/ventas")
+@requiere_sesion
 def ventas():
+    """Muestra las ventas registradas."""
     if session.get('login') == True:
         resultado = mis_ventas.consultar()
         return render_template("ventas.html", vts=resultado)
@@ -14,7 +16,9 @@ def ventas():
         return redirect("/")
 
 @app.route("/agregaventa")
+@requiere_sesion
 def agregaventa():
+    """Presenta el formulario para crear una cabecera de venta."""
     if session.get('login') == True:
         clientes = mis_clientes.consultar()
         fecha_hoy = date.today().strftime("%Y-%m-%d")
@@ -30,7 +34,9 @@ def agregaventa():
         return redirect("/")
 
 @app.route("/guardaventa", methods=["POST"])
+@requiere_sesion
 def guardaventa():
+    """Valida y registra la cabecera de una venta."""
     if session.get('login') == True:
         id_cliente = request.form["id_cliente"]
         fecha = request.form["fecha"]
@@ -53,7 +59,9 @@ def guardaventa():
         return redirect("/")
             
 @app.route("/modificaventa/<int:num_venta>")
+@requiere_sesion
 def modificaventa(num_venta):
+    """Carga los datos y detalles de una venta para editarla."""
     if session.get('login') == True:
         cabecera = mis_ventas.consultar_venta_id(num_venta)
         detalles = mis_ventas.consultar_detalle(num_venta)
@@ -82,7 +90,9 @@ def modificaventa(num_venta):
         return redirect("/")
 
 @app.route("/actualizaventa", methods=["POST"])
+@requiere_sesion
 def actualizaventa():
+    """Valida y guarda los cambios de una venta y sus ítems."""
     if session.get('login') == True:
         num_venta = int(request.form["num_venta"])
         id_cliente = request.form["id_cliente"]
@@ -113,7 +123,9 @@ def actualizaventa():
         return redirect("/")
 
 @app.route("/eliminaventa/<int:num_venta>")
+@requiere_sesion
 def eliminaventa(num_venta):
+    """Elimina la venta y revierte sus efectos en stock y saldo."""
     if session.get('login') == True:
         mis_ventas.eliminar(num_venta)
         return redirect("/ventas")
@@ -123,7 +135,9 @@ def eliminaventa(num_venta):
 # --- RUTAS PARA DETALLE DE VENTA ---
 
 @app.route("/detalleventa/<int:num_venta>")
+@requiere_sesion
 def detalleventa(num_venta):
+    """Muestra la cabecera, los detalles y los productos disponibles."""
     if session.get('login') == True:
         cabecera = mis_ventas.consultar_venta_id(num_venta)
         detalles = mis_ventas.consultar_detalle(num_venta)
@@ -140,7 +154,9 @@ def detalleventa(num_venta):
         return redirect("/")
 
 @app.route("/detalleventa/<int:num_venta>/agregar", methods=["POST"])
+@requiere_sesion
 def agregardetalleventa(num_venta):
+    """Agrega un producto al detalle y recalcula los valores relacionados."""
     if session.get('login') == True:
         id_producto = request.form["id_producto"]
         cantidad = int(request.form["cantidad"])
@@ -153,7 +169,9 @@ def agregardetalleventa(num_venta):
         return redirect("/")
 
 @app.route("/detalleventa/<int:num_venta>/modificar", methods=["POST"])
+@requiere_sesion
 def modificardetalleventa(num_venta):
+    """Modifica la cantidad de un ítem y recalcula la venta."""
     if session.get('login') == True:
         id_producto = request.form["id_producto"]
         cantidad = int(request.form["cantidad"])
@@ -166,7 +184,9 @@ def modificardetalleventa(num_venta):
         return redirect("/")
 
 @app.route("/detalleventa/<int:num_venta>/eliminar/<id_producto>")
+@requiere_sesion
 def eliminardetalleventa(num_venta, id_producto):
+    """Elimina un ítem y restaura el stock y saldo correspondientes."""
     if session.get('login') == True:
         mis_ventas.eliminar_item_detalle(num_venta, id_producto)
         return redirect(f"/detalleventa/{num_venta}")
