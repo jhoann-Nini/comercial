@@ -195,3 +195,23 @@ def test_it10_cantidad_no_numerica_no_produce_error_500(
     response = authenticated_client.post(path, data=data)
     assert response.status_code == 302
     assert "error=" in response.headers["Location"]
+
+
+
+def test_it11_cliente_no_se_crea_sin_sesion(client, db):
+    """Verifica que un POST anónimo no cree ni persista un cliente."""
+    identificador = "AN" + uuid.uuid4().hex[:10].upper()
+    response = client.post(
+        "/guardacliente",
+        data={"id": identificador, "nombre": "No autorizado", "cupo": "1000", "saldo": "0"},
+    )
+    assert response.status_code == 302
+    cursor = db.cursor()
+    try:
+        cursor.execute(
+            "SELECT COUNT(*) FROM clientes WHERE id_cliente = %s",
+            (identificador,),
+        )
+        assert cursor.fetchone()[0] == 0
+    finally:
+        cursor.close()
