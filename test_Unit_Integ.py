@@ -21,10 +21,10 @@ class Test_ventas_y_clientes:
         self.id_producto_prueba = "PRD-PYTEST-01"
 
         # Limpieza preventiva por si quedó basura de una ejecución anterior
-        mi_cursor.execute(f"DELETE FROM detalle_venta WHERE id_producto='{self.id_producto_prueba}'")
-        mi_cursor.execute(f"DELETE FROM venta WHERE id_cliente='{self.id_cliente_prueba}'")
-        mi_cursor.execute(f"DELETE FROM productos WHERE id_producto='{self.id_producto_prueba}'")
-        mi_cursor.execute(f"DELETE FROM clientes WHERE id_cliente='{self.id_cliente_prueba}'")
+        mi_cursor.execute("DELETE FROM detalle_venta WHERE id_producto=%s", (self.id_producto_prueba,))
+        mi_cursor.execute("DELETE FROM venta WHERE id_cliente=%s", (self.id_cliente_prueba,))
+        mi_cursor.execute("DELETE FROM productos WHERE id_producto=%s", (self.id_producto_prueba,))
+        mi_cursor.execute("DELETE FROM clientes WHERE id_cliente=%s", (self.id_cliente_prueba,))
         mi_db.commit()
 
         # Inserta cliente de prueba con cupo de 50000 y saldo inicial de 5000
@@ -62,10 +62,12 @@ class Test_ventas_y_clientes:
         mi_cursor.execute(f"DELETE FROM detalle_venta WHERE id_producto='{self.id_producto_prueba}'")
         mi_cursor.execute(f"DELETE FROM venta WHERE id_cliente='{self.id_cliente_prueba}'")
         mi_cursor.execute(
-            f"UPDATE clientes SET saldo=5000, cupo_credito=50000 WHERE id_cliente='{self.id_cliente_prueba}'"
+            "UPDATE clientes SET saldo=%s, cupo_credito=%s WHERE id_cliente=%s",
+            (5000, 50000, self.id_cliente_prueba)
         )
         mi_cursor.execute(
-            f"UPDATE productos SET stock=10, precio=10000 WHERE id_producto='{self.id_producto_prueba}'"
+            "UPDATE productos SET stock=%s, precio=%s WHERE id_producto=%s",
+            (10, 10000, self.id_producto_prueba)
         )
         mi_db.commit()
 
@@ -107,7 +109,7 @@ class Test_ventas_y_clientes:
         """Comprueba que una cabecera a crédito falle cuando no hay cupo."""
         # Prueba unitaria: verifica que no se permita registrar una venta a crédito si cupo == saldo
         mi_cursor.execute(
-            f"UPDATE clientes SET saldo=50000 WHERE id_cliente='{self.id_cliente_prueba}'"
+            "UPDATE clientes SET saldo=%s WHERE id_cliente=%s", (50000, self.id_cliente_prueba)
         )
         mi_db.commit()
 
@@ -137,7 +139,7 @@ class Test_ventas_y_clientes:
 
         # Obtiene el número de venta recién creado para este cliente de prueba
         mi_cursor.execute(
-            f"SELECT MAX(num_venta) FROM venta WHERE id_cliente='{self.id_cliente_prueba}'"
+            "SELECT MAX(num_venta) FROM venta WHERE id_cliente=%s", (self.id_cliente_prueba,)
         )
         num_venta = mi_cursor.fetchone()[0]
         assert num_venta is not None
@@ -154,16 +156,16 @@ class Test_ventas_y_clientes:
         assert resp_detalle.headers["Location"].endswith(f"/detalleventa/{num_venta}")
 
         # Verifica el total de la venta en la BD
-        mi_cursor.execute(f"SELECT total, valor_pagado FROM venta WHERE num_venta={num_venta}")
+        mi_cursor.execute("SELECT total, valor_pagado FROM venta WHERE num_venta=%s", (num_venta,))
         venta_bd = mi_cursor.fetchone()
         assert int(venta_bd[0]) == 20000
 
         # Verifica que el stock haya bajado de 10 a 8
-        mi_cursor.execute(f"SELECT stock FROM productos WHERE id_producto='{self.id_producto_prueba}'")
+        mi_cursor.execute("SELECT stock FROM productos WHERE id_producto=%s", (self.id_producto_prueba,))
         stock_bd = mi_cursor.fetchone()[0]
         assert int(stock_bd) == 8
 
         # Verifica que el saldo del cliente haya subido de 5000 a 25000
-        mi_cursor.execute(f"SELECT saldo FROM clientes WHERE id_cliente='{self.id_cliente_prueba}'")
+        mi_cursor.execute("SELECT saldo FROM clientes WHERE id_cliente=%s", (self.id_cliente_prueba,))
         saldo_bd = mi_cursor.fetchone()[0]
         assert int(saldo_bd) == 25000
