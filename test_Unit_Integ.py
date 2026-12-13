@@ -29,13 +29,15 @@ class Test_ventas_y_clientes:
 
         # Inserta cliente de prueba con cupo de 50000 y saldo inicial de 5000
         mi_cursor.execute(
-            f"INSERT INTO clientes (id_cliente, nombre, cupo_credito, saldo, activo) "
-            f"VALUES ('{self.id_cliente_prueba}', 'Cliente Pytest', 50000, 5000, 1)"
+            "INSERT INTO clientes (id_cliente, nombre, cupo_credito, saldo, activo) "
+            "VALUES (%s, %s, %s, %s, %s)",
+            (self.id_cliente_prueba, "Cliente Pytest", 50000, 5000, 1),
         )
         # Inserta producto de prueba con precio 10000 y stock 10
         mi_cursor.execute(
-            f"INSERT INTO productos (id_producto, nombre, precio, stock, activo) "
-            f"VALUES ('{self.id_producto_prueba}', 'Producto Pytest', 10000, 10, 1)"
+            "INSERT INTO productos (id_producto, nombre, precio, stock, foto, activo) "
+            "VALUES (%s, %s, %s, %s, %s, %s)",
+            (self.id_producto_prueba, "Producto Pytest", 10000, 10, "", 1),
         )
         mi_db.commit()
 
@@ -48,10 +50,10 @@ class Test_ventas_y_clientes:
     def teardown_class(self):
         """Elimina los registros temporales creados por la clase de pruebas."""
         # Limpia los registros creados durante las pruebas para dejar la BD limpia
-        mi_cursor.execute(f"DELETE FROM detalle_venta WHERE id_producto='{self.id_producto_prueba}'")
-        mi_cursor.execute(f"DELETE FROM venta WHERE id_cliente='{self.id_cliente_prueba}'")
-        mi_cursor.execute(f"DELETE FROM productos WHERE id_producto='{self.id_producto_prueba}'")
-        mi_cursor.execute(f"DELETE FROM clientes WHERE id_cliente='{self.id_cliente_prueba}'")
+        mi_cursor.execute("DELETE FROM detalle_venta WHERE id_producto=%s", (self.id_producto_prueba,))
+        mi_cursor.execute("DELETE FROM venta WHERE id_cliente=%s", (self.id_cliente_prueba,))
+        mi_cursor.execute("DELETE FROM productos WHERE id_producto=%s", (self.id_producto_prueba,))
+        mi_cursor.execute("DELETE FROM clientes WHERE id_cliente=%s", (self.id_cliente_prueba,))
         mi_db.commit()
 
     @pytest.fixture
