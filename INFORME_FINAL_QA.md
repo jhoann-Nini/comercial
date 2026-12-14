@@ -13,7 +13,7 @@
 
 Se completó la documentación de funciones y métodos del código Python propio, se corrigieron los tres defectos exploratorios DEF-01, DEF-02 y DEF-03 y se incorporaron pruebas de regresión. La suite de CI ejecutó **52 pruebas: 52 aprobadas, 0 fallidas** en Python 3.12.16, Pytest 9.2.0 y MySQL 8.0.46.
 
-La matriz ampliada contiene 20 casos unitarios (23 ejecuciones por parametrización) y 11 casos de integración (29 ejecuciones por parametrización). Se agregó documentación general y técnica. Los cambios están en una rama de trabajo y en el PR #3; no se han fusionado a `main`.
+La matriz ampliada contiene 20 casos unitarios (23 ejecuciones por parametrización) y 11 casos de integración (29 ejecuciones por parametrización). Se agregó documentación general y técnica. Los cambios se integraron a `main` mediante el PR #3 (commit `70870ef`), cuya ejecución de CI también aprobó las 52 pruebas.
 
 ## 1. Objetivos
 
@@ -91,6 +91,7 @@ La ejecución de CI utilizada como evidencia de las 52 pruebas aprobadas:
 - **Pytest:** 9.2.0
 - **MySQL:** 8.0.46
 - **Resultado:** `52 passed in 0.27s`.
+- **Verificación tras la fusión:** la ejecución https://github.com/jhoann-Nini/comercial/actions/runs/49288435421 sobre `main` (commit `70870ef`) también terminó en éxito.
 
 El workflow se actualizó para utilizar Python 3.12, atendiendo el requisito de Python 3.12 o superior mencionado en el enunciado. La base `tienda_test` se crea en el contenedor de CI y las pruebas requieren `COMERCIAL_TESTING=1` y un nombre de base que contenga `test`.
 
@@ -118,6 +119,6 @@ Aunque DEF-01, DEF-02 y DEF-03 tienen corrección y regresiones aprobadas, perma
 - Documentación del código: funciones y métodos propios documentados en los módulos revisados.
 - Documentación general: README y documentación técnica agregados.
 - DEF-01, DEF-02 y DEF-03: corregidos y con regresiones aprobadas.
-- Cambios: incluidos en el PR #3, pendiente de revisión y fusión.
+- Cambios: integrados a `main` mediante el PR #3 (commit `70870ef`).
 
-**Conclusión:** los entregables académicos de pruebas y documentación están ampliados y las regresiones para los tres defectos iniciales pasan en CI. El sistema no debe declararse libre de defectos; las limitaciones enumeradas requieren trabajo adicional y el PR debe revisarse antes de integrar los cambios a `main`.
+**Conclusión:** los entregables académicos de pruebas y documentación están ampliados y las regresiones para los tres defectos iniciales pasan en CI. El sistema no debe declararse libre de defectos; las limitaciones enumeradas en la sección 7 requieren trabajo adicional.
