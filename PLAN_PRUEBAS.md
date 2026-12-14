@@ -4,9 +4,9 @@
 **Repositorio:** `jhoann-Nini/comercial`  
 **Rama de documentación:** `docs/matrices-pruebas-entregable`  
 **Versión de código tomada como base:** `main`, commit `01a74cbee1bf8fce4d1d56bc65721f0f16034c82`  
-**Última ejecución CI verificada:** GitHub Actions, ejecución `49149279960` (52 pruebas aprobadas).
+**Última ejecución CI verificada:** GitHub Actions, ejecución `49149956391` (52 pruebas aprobadas) para el commit `c94524bc818853e15e7c64c57134fefd17526483`.
 
-> **Alcance de esta versión:** este documento completa la trazabilidad y los campos de las matrices solicitados en el entregable. Los resultados obtenidos se consignan con base en las aserciones de la suite y en la ejecución de CI indicada. Los tres defectos exploratorios iniciales se corrigieron en esta rama y se cubrieron con pruebas de regresión. La ejecución CI aprobó los 50 casos parametrizados; esto valida los escenarios incluidos, no todos los riesgos posibles.
+> **Alcance de esta versión:** este documento completa la trazabilidad y los campos de las matrices solicitados en el entregable. Los resultados obtenidos se consignan con base en las aserciones de la suite y en la ejecución de CI indicada. Los tres defectos exploratorios iniciales se corrigieron en esta rama y se cubrieron con pruebas de regresión. La ejecución CI aprobó las 52 ejecuciones de prueba; esto valida los escenarios incluidos, no todos los riesgos posibles.
 
 ## 1. Objetivo
 
@@ -140,7 +140,7 @@ Las pruebas de integración recorren rutas Flask, modelos y persistencia en MySQ
 | IT-06 | RES-03, RES-10 | Ruta `POST /guardacliente` + modelo Clientes + BD | Enviar un identificador de cliente que ya existe y comprobar que no se sobrescribe. | ID existente; nombre “Duplicado”; cupo 1; saldo 0. | HTTP 200 con mensaje “Id ya existe”; el nombre original permanece. | La respuesta fue 200, incluyó el mensaje y el cliente conservó “Cliente de prueba”. | APROBADO | Sesión autenticada; cliente temporal existente. |
 | IT-07 | RES-06, RES-10 | Ruta `POST /detalleventa/<n>/agregar` + Ventas + Productos + Clientes + BD | Intentar agregar 11 unidades desde la ruta cuando solo hay 10 en stock. | Cantidad 11; stock 10; venta temporal de contado. | Redirección con error de stock; total 0, stock 10 y saldo 5.000 sin cambios. | La respuesta redirigió con `error=Stock`; los valores consultados fueron (0, 10, 5.000). | APROBADO | Sesión autenticada; cliente y producto activos; cabecera temporal. |
 | IT-08 | RES-08, RES-10 | Rutas agregar, modificar y eliminar detalle + Ventas + Productos + Clientes + BD | Agregar 2 unidades, modificar a 3 y eliminar el ítem; verificar recálculos en cada paso. | Precio 10.000; stock inicial 10; saldo inicial 5.000; crédito 1. | Tras modificar: total 30.000, stock 7, saldo 35.000. Tras eliminar: total 0, stock 10, saldo 5.000. | Las consultas posteriores confirmaron los tres valores después de modificar y después de eliminar. | APROBADO | Sesión autenticada; cliente y producto activos; cabecera temporal. |
-| IT-09 | RES-10 | Rutas de clientes, productos y usuarios + decorador de sesión | Ejecutar 16 rutas de gestión mediante solicitudes anónimas. | Métodos GET/POST y rutas de alta, edición, actualización, baja y consulta. | Todas redirigen HTTP 302 a /. | Las 16 solicitudes fueron redirigidas a /; el caso parametrizado pasó en CI. | APROBADO | Cliente Flask sin sesión. |
+| IT-09 | RES-10 | Rutas de clientes, productos y usuarios + decorador de sesión | Ejecutar 18 rutas de gestión mediante solicitudes anónimas. | Métodos GET/POST y rutas de alta, edición, actualización, baja y consulta. | Todas redirigen HTTP 302 a /. | Las 18 solicitudes fueron redirigidas a /; el caso parametrizado pasó en CI. | APROBADO | Cliente Flask sin sesión. |
 | IT-10 | RES-11, RES-10 | Rutas de agregar y modificar detalle + modelo Ventas | Enviar cantidad no numérica a ambas rutas. | cantidad = "abc". | Redirección controlada con mensaje “La cantidad debe ser un número entero”; no HTTP 500. | Ambos endpoints respondieron HTTP 302 con error controlado. | APROBADO | Cliente Flask autenticado; endpoints de detalle. |
 | IT-11 | RES-10 | Ruta POST /guardacliente + sesión + tabla clientes | Enviar una solicitud de alta anónima y consultar si se persistió el ID. | Identificador aleatorio AN… y datos de cliente. | HTTP 302 y cero filas con ese identificador. | La consulta COUNT(*) devolvió 0 tras el POST anónimo. | APROBADO | Cliente Flask sin sesión; BD de pruebas.
 
@@ -148,7 +148,7 @@ Las pruebas de integración recorren rutas Flask, modelos y persistencia en MySQ
 
 - Casos identificados: 11.
 - Ejecuciones efectivas: 29 (IT-09 con 18 rutas e IT-10 con dos endpoints).
-- Aprobados en CI: 27; fallidos: 0.
+- Aprobados en CI: 29; fallidos: 0.
 
 ## 9. Aislamiento y limpieza de datos
 
@@ -183,7 +183,7 @@ No utilizar credenciales ni bases de datos productivas.
 
 ## 11. Evidencia de ejecución automatizada
 
-La ejecución de GitHub Actions para el commit `2b0306838d41f5ca53f58d5b6406d2dd43c11ae1` reportó:
+La ejecución de GitHub Actions para el commit `c94524bc818853e15e7c64c57134fefd17526483` reportó:
 
 - 52 elementos recopilados.
 - 52 aprobados.
@@ -191,7 +191,7 @@ La ejecución de GitHub Actions para el commit `2b0306838d41f5ca53f58d5b6406d2dd
 - Tiempo de Pytest: 0,27 segundos.
 - Entorno: Python 3.12.16, Pytest 9.2.0 y MySQL 8.0.46.
 
-Evidencia: [GitHub Actions – ejecución 49149775226](https://github.com/jhoann-Nini/comercial/actions/runs/49149775226).
+Evidencia: [GitHub Actions – ejecución 49149956391](https://github.com/jhoann-Nini/comercial/actions/runs/49149956391).
 
 **Importante:** la suite valida los escenarios automatizados; no equivale a una auditoría de penetración ni descarta defectos fuera de su alcance.
 
@@ -216,4 +216,4 @@ La aceptación funcional y de seguridad del sistema requiere, además, corregir 
 - **DEF-02 / IT-10:** prueba parametrizada de cantidad no numérica en las rutas de agregar y modificar detalle. Se espera una redirección controlada con mensaje de validación, nunca un HTTP 500.
 - **DEF-03 / UT-20:** prueba parametrizada de identificadores con texto similar a una inyección SQL contra los modelos de clientes, productos y usuarios. Se espera una búsqueda literal sin devolver todos los registros.
 
-Las tres regresiones están aprobadas en la ejecución 49149279960 (50/50). Esto confirma estos escenarios concretos, no constituye una auditoría integral de seguridad. La suite ampliada no sustituye una auditoría de seguridad especializada.
+Las tres regresiones están aprobadas en la ejecución 49149956391 (52/52). Esto confirma estos escenarios concretos, no constituye una auditoría integral de seguridad. La suite ampliada no sustituye una auditoría de seguridad especializada.
