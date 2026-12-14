@@ -1,6 +1,6 @@
 # Informe final – Plan de pruebas del sistema comercial (actualización QA)
 
-**Fecha de actualización:** 13 de diciembre de 2026  
+**Fecha de actualización:** 14 de diciembre de 2026  
 **Universidad:** Universidad del Valle – Escuela de Ingeniería de Sistemas y Computación  
 **Curso:** Calidad en Productos de Software  
 **Trabajo:** Trabajo final – Noviembre de 2026  
@@ -70,7 +70,7 @@ La parametrización de consultas evita que el valor enviado se interprete como p
 | Suite | Casos identificados | Ejecuciones | Aprobadas | Fallidas |
 |---|---:|---:|---:|---:|
 | Unitarias | 20 | 23 | 23 | 0 |
-| Integración | 11 | 27 | 27 | 0 |
+| Integración | 11 | 29 | 29 | 0 |
 | **Total** | **31** | **52** | **52** | **0** |
 
 Casos nuevos:
@@ -85,8 +85,8 @@ Los casos originales de crédito, precio oficial, stock, cantidades positivas y 
 
 La ejecución de CI utilizada como evidencia de las 52 pruebas aprobadas:
 
-- **GitHub Actions:** https://github.com/jhoann-Nini/comercial/actions/runs/49149775226
-- **Commit probado:** `2b0306838d41f5ca53f58d5b6406d2dd43c11ae1`
+- **GitHub Actions:** https://github.com/jhoann-Nini/comercial/actions/runs/49149956391
+- **Commit probado:** `c94524bc818853e15e7c64c57134fefd17526483`
 - **Python:** 3.12.16
 - **Pytest:** 9.2.0
 - **MySQL:** 8.0.46
