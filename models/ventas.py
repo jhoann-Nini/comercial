@@ -2,6 +2,7 @@ from conexion import *
 
 class Ventas:
     def consultar(self):
+        """Lista las ventas y los datos del cliente asociado. Returns: filas ordenadas por número de venta descendente."""
         sql = """
             SELECT v.num_venta, v.id_cliente, c.nombre, v.fecha, v.credito, v.total, v.valor_pagado 
             FROM venta v 
@@ -12,6 +13,7 @@ class Ventas:
         return mi_cursor.fetchall()
 
     def consultar_detalle(self, num_venta):
+        """Consulta los ítems de una venta. Args: num_venta, identificador de la venta. Returns: filas con producto, cantidad, precio, subtotal y stock."""
         sql = """
             SELECT d.id_producto, p.nombre, d.cantidad, d.precio, (d.cantidad * d.precio) AS subtotal, p.stock 
             FROM detalle_venta d 
@@ -22,11 +24,13 @@ class Ventas:
         return mi_cursor.fetchall()
 
     def consultar_item_detalle(self, num_venta, id_producto):
+        """Busca un producto dentro del detalle de una venta. Args: num_venta e id_producto. Returns: una fila o None."""
         sql = "SELECT num_venta, id_producto, cantidad, precio FROM detalle_venta WHERE num_venta = %s AND id_producto = %s"
         mi_cursor.execute(sql, (num_venta, id_producto))
         return mi_cursor.fetchone()
 
     def consultar_venta_id(self, num_venta):
+        """Consulta la cabecera de una venta. Args: num_venta. Returns: filas de cabecera con datos del cliente."""
         sql = """
             SELECT v.num_venta, v.id_cliente, c.nombre, v.fecha, v.credito, v.total, v.valor_pagado 
             FROM venta v 
@@ -37,11 +41,13 @@ class Ventas:
         return mi_cursor.fetchall()
 
     def obtener_siguiente_numero(self):
+        """Calcula MAX(num_venta) + 1. Returns: siguiente número candidato; no reserva el número frente a concurrencia."""
         sql = "SELECT COALESCE(MAX(num_venta), 0) + 1 FROM venta"
         mi_cursor.execute(sql)
         return mi_cursor.fetchone()[0]
 
     def _obtener_precio_y_stock_bd(self, id_producto):
+        """Obtiene precio, stock y nombre del producto activo desde la BD. Args: id_producto. Raises: ValueError si no existe o está inactivo."""
         mi_cursor.execute("SELECT precio, stock, nombre FROM productos WHERE id_producto = %s AND activo = 1", (id_producto,))
         fila = mi_cursor.fetchone()
         if not fila:
@@ -49,6 +55,7 @@ class Ventas:
         return int(fila[0]), int(fila[1]), fila[2]
 
     def _verificar_cupo_cliente(self, id_cliente, deuda_requerida, deuda_liberada=0):
+        """Comprueba el cupo disponible descontando deuda liberada. Args: id_cliente, deuda_requerida y deuda_liberada. Raises: ValueError si el cliente no está activo o excede el cupo."""
         mi_cursor.execute("SELECT cupo_credito, saldo, nombre FROM clientes WHERE id_cliente = %s AND activo = 1", (id_cliente,))
         cliente = mi_cursor.fetchone()
         if not cliente:
@@ -64,6 +71,7 @@ class Ventas:
             )
 
     def _recalcular_venta(self, num_venta):
+        """Recalcula total, valor pagado y saldo del cliente según los detalles persistidos. Args: num_venta. Efectos: actualiza tablas venta y clientes dentro de la transacción abierta."""
         venta_actual = self.consultar_venta_id(num_venta)[0]
         id_cliente = venta_actual[1]
         credito = int(venta_actual[4])
@@ -96,6 +104,7 @@ class Ventas:
         )
 
     def _revertir_efectos(self, num_venta):
+        """Restaura stock y saldo correspondientes a los detalles actuales de una venta. Args: num_venta. Efectos: ejecuta actualizaciones SQL sin confirmar la transacción."""
         detalles_previos = self.consultar_detalle(num_venta)
         for det in detalles_previos:
             mi_cursor.execute(
@@ -115,6 +124,7 @@ class Ventas:
                     )
 
     def registrar(self, id_cliente, fecha, credito, valor_pagado, items):
+        """Registra una venta completa con sus ítems, usando precios oficiales y validando stock y cupo. Args: id_cliente, fecha, credito, valor_pagado e items. Returns: número asignado. Raises: ValueError ante datos de negocio inválidos. Efectos: inserta cabecera/detalle y actualiza stock/saldo."""
         credito = int(credito)
         valor_pagado = int(valor_pagado)
         total_calculado = 0
@@ -164,6 +174,7 @@ class Ventas:
         return num_venta
 
     def modificar(self, num_venta, id_cliente, fecha, credito, valor_pagado, items):
+        """Reemplaza cabecera y detalles de una venta después de validar stock y cupo. Args: num_venta, id_cliente, fecha, credito, valor_pagado e items. Efectos: revierte los efectos anteriores, aplica los nuevos y confirma cambios."""
         credito = int(credito)
         valor_pagado = int(valor_pagado)
         venta_anterior = self.consultar_venta_id(num_venta)[0]
@@ -220,6 +231,7 @@ class Ventas:
         mi_db.commit()
 
     def eliminar(self, num_venta):
+        """Elimina una venta y sus detalles, restaurando inventario y deuda pendiente. Args: num_venta. Efectos: confirma los cambios en BD."""
         self._revertir_efectos(num_venta)
         mi_cursor.execute("DELETE FROM detalle_venta WHERE num_venta = %s", (num_venta,))
         mi_cursor.execute("DELETE FROM venta WHERE num_venta = %s", (num_venta,))
@@ -228,6 +240,7 @@ class Ventas:
     # --- MÉTODOS CRUD PARA DETALLE DE VENTA CON PRECIO DE BD Y VALIDACIÓN DE CUPO ---
 
     def agregar_item_detalle(self, num_venta, id_producto, cantidad):
+        """Agrega unidades a un producto de la venta o crea su línea. Args: num_venta, id_producto y cantidad. Raises: ValueError por cantidad, stock, producto o cupo inválido. Efectos: actualiza detalle, stock, total y saldo."""
         cantidad = int(cantidad)
         if cantidad <= 0:
             raise ValueError("La cantidad debe ser mayor a cero.")
@@ -261,6 +274,7 @@ class Ventas:
         mi_db.commit()
 
     def modificar_item_detalle(self, num_venta, id_producto, nueva_cantidad):
+        """Cambia la cantidad de una línea existente. Args: num_venta, id_producto y nueva_cantidad. Raises: ValueError si la cantidad, línea, stock o cupo no son válidos. Efectos: actualiza detalle, stock, total y saldo."""
         nueva_cantidad = int(nueva_cantidad)
         if nueva_cantidad <= 0:
             raise ValueError("La cantidad debe ser mayor a cero.")
@@ -300,6 +314,7 @@ class Ventas:
         mi_db.commit()
 
     def eliminar_item_detalle(self, num_venta, id_producto):
+        """Elimina una línea y restaura las unidades al inventario. Args: num_venta e id_producto. Efectos: recalcula total y saldo y confirma cambios."""
         item_actual = self.consultar_item_detalle(num_venta, id_producto)
         if item_actual:
             cantidad_anterior = int(item_actual[2])
@@ -315,6 +330,7 @@ class Ventas:
             mi_db.commit()
         
     def registrar_cabecera(self, id_cliente, fecha, credito):
+        """Crea una cabecera vacía (total y valor pagado en cero) para un cliente activo. Args: id_cliente, fecha y credito. Returns: número de venta creado. Raises: ValueError si cliente o cupo no son válidos."""
         credito = int(credito)
         # Verificar que el cliente exista y esté activo
         mi_cursor.execute("SELECT cupo_credito, saldo, nombre FROM clientes WHERE id_cliente = %s AND activo = 1", (id_cliente,))

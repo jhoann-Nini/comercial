@@ -3,6 +3,7 @@ from models.usuarios import mis_usuarios
 
 @app.route("/login", methods=["POST"])
 def login():
+    """Valida credenciales y establece los datos de sesión del usuario."""
     usuario = request.form["usuario"]
     contrasena = request.form["contrasena"]
     resultado = mis_usuarios.login(usuario,contrasena)
@@ -16,7 +17,9 @@ def login():
         return render_template("index.html",msg=resultado[1])
 
 @app.route("/usuarios")
+@requiere_sesion
 def usuarios():
+    """Muestra el listado de usuarios activos."""
     if session.get('login')==True:
         resultado = mis_usuarios.consultar()
         return render_template("usuarios.html", usr = resultado)
@@ -24,12 +27,16 @@ def usuarios():
         return redirect("/")
 
 @app.route("/agregausuario")
+@requiere_sesion
 def agregausuario():
-     datos = ["","","","o"]
-     return render_template("agregausuario.html", datos=datos)
+    """Presenta el formulario de alta de usuarios."""
+    datos = ["","","","o"]
+    return render_template("agregausuario.html", datos=datos)
 
 @app.route("/guardausuario", methods=["POST"])
+@requiere_sesion
 def guardausuario():
+    """Valida y registra un usuario nuevo."""
     usuario = request.form["usuario"]
     nombre = request.form["nombre"]
     contrasena = request.form["contrasena"]
@@ -43,12 +50,16 @@ def guardausuario():
         return render_template("agregausuario.html", datos=datos)
 
 @app.route("/modificausuario/<usuario>")
+@requiere_sesion
 def modificausuario(usuario):
+    """Presenta el formulario de edición del usuario."""
     resultado = mis_usuarios.consultar_id(usuario)[0]
     return render_template("modificausuario.html",datos=resultado)
 
 @app.route("/actualizausuario", methods=["POST"])
+@requiere_sesion
 def actualizausuario():
+    """Actualiza nombre, contraseña y rol del usuario."""
     usuario = request.form["usuario"]
     nombre = request.form["nombre"]
     contrasena = request.form["contrasena"]
@@ -57,6 +68,8 @@ def actualizausuario():
     return redirect("/usuarios")
 
 @app.route("/eliminausuario/<id>")
+@requiere_sesion
 def eliminausuario(id):
+    """Desactiva lógicamente el usuario indicado."""
     mis_usuarios.eliminar(id)
     return redirect("/usuarios")

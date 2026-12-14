@@ -1,3 +1,4 @@
+/** Renderiza el carrito y sincroniza total, pago y JSON del formulario. */
 function renderizarTabla(actualizarPagoContado = true) {
         cuerpoDetalle.innerHTML = "";
         let total = 0;

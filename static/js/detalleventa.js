@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!selectProducto || !formAgregar) return;
 
+    /** Actualiza en pantalla el precio y subtotal del producto seleccionado. */
     function actualizarVistaCalculo() {
         const opcion = selectProducto.options[selectProducto.selectedIndex];
         const cant = parseInt(inputCantidad.value, 10) || 0;
