@@ -207,7 +207,7 @@ Evidencia: [GitHub Actions – ejecución 49149956391](https://github.com/jhoann
 
 El entregable de pruebas se considera documentado cuando las matrices contienen identificación, requisito/funcionalidad, componente, descripción, entradas, resultado esperado, resultado obtenido, estado y prerrequisitos; la suite se ejecuta en una base aislada; y se conserva evidencia asociada a un commit concreto.
 
-La aceptación funcional y de seguridad del sistema requiere, además, corregir los defectos pendientes y aprobar sus pruebas de regresión. **No se declara el sistema libre de defectos únicamente por tener 52 pruebas automatizadas aprobadas.**
+Los defectos DEF-01, DEF-02 y DEF-03 están corregidos y sus pruebas de regresión aprobadas. La aceptación de seguridad completa requiere, además, atender las limitaciones pendientes (concurrencia del número de venta, almacenamiento de contraseñas, autorización por rol y CSRF, y medición de cobertura). **No se declara el sistema libre de defectos únicamente por tener 52 pruebas automatizadas aprobadas.**
 
 
 ## 14. Pruebas de regresión de seguridad incorporadas
