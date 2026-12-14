@@ -75,7 +75,7 @@ La parametrización de consultas evita que el valor enviado se interprete como p
 
 Casos nuevos:
 - **UT-20:** identificadores SQL maliciosos contra los modelos Clientes, Productos y Usuarios (tres ejecuciones).
-- **IT-09:** 16 rutas de gestión rechazan solicitudes sin sesión.
+- **IT-09:** 18 rutas de gestión rechazan solicitudes sin sesión.
 - **IT-10:** cantidad no numérica en agregar y modificar detalle (dos ejecuciones).
 - **IT-11:** una solicitud anónima no crea un cliente en la base de datos.
 
